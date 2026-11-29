@@ -1,0 +1,4258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ApexTrade X App - Live Trading</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #07090e;
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-gate-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            background: radial-gradient(circle at top, #11223a 0%, #07090e 70%);
+            padding: 18px 16px;
+            overflow-y: auto;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-gate-screen.active {
+            display: flex;
+        }
+
+        .auth-gate-card {
+            width: 100%;
+            max-width: 400px;
+            background: linear-gradient(165deg, rgba(16, 26, 44, 0.96) 0%, rgba(9, 14, 24, 0.98) 100%);
+            border: 1.5px solid rgba(0, 255, 204, 0.45);
+            border-radius: 18px;
+            padding: 20px 17px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 255, 204, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .auth-gate-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #00ffcc;
+            text-align: center;
+            letter-spacing: 0.6px;
+            text-shadow: 0 0 14px rgba(0, 255, 204, 0.28);
+        }
+
+        .auth-gate-sub {
+            font-size: 11.5px;
+            color: #e2e8f0;
+            text-align: center;
+            line-height: 1.5;
+            background: rgba(0, 255, 204, 0.06);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .dob-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #00ffcc;
+            margin-bottom: -3px;
+        }
+
+        .dob-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.3fr;
+            gap: 8px;
+        }
+
+        .phone-prefix-wrap {
+            display: flex;
+            align-items: center;
+            background: #090e18;
+            border: 1px solid #2e405e;
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .phone-prefix-code {
+            padding: 0 11px;
+            font-size: 13px;
+            font-weight: 900;
+            color: #00ffcc;
+            background: #121c2e;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid #2e405e;
+        }
+
+        .phone-prefix-input {
+            flex: 1;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            padding: 0 10px;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+        }
+
+        .gate-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .gate-input {
+            width: 100%;
+            height: 38px;
+            background: #090e18;
+            border: 1px solid #2e405e;
+            border-radius: 9px;
+            padding: 0 10px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            user-select: text;
+        }
+
+        .gate-input:focus {
+            border-color: #00ffcc;
+            box-shadow: 0 0 0 2px rgba(0, 255, 204, 0.14);
+        }
+
+        .gate-photo-box {
+            background: #090e18;
+            border: 1.5px dashed rgba(0, 255, 204, 0.45);
+            border-radius: 11px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gate-photo-preview {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #131e32;
+            border: 1px solid #2e405e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 22px;
+        }
+
+        .gate-camera-btn {
+            background: linear-gradient(90deg, #12233b 0%, #172e4c 100%);
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .gate-btn {
+            width: 100%;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #00ffcc 0%, #00d4aa 100%);
+            color: #07090e;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 255, 204, 0.24);
+        }
+
+        .gate-error {
+            min-height: 16px;
+            font-size: 11px;
+            color: #ff5252;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .app-shell {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .app-shell.unlocked {
+            display: flex;
+        }
+
+        .page {
+            display: none;
+            flex: 1;
+            width: 100%;
+            height: calc(100% - 56px);
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .top-header {
+            background: #101622;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+            height: 46px;
+            flex-shrink: 0;
+            gap: 6px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 800;
+            font-size: 13px;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .brand-logo span {
+            color: #00ffcc;
+        }
+
+        .user-id-badge {
+            background: #172236;
+            border: 1px solid #2b3d5c;
+            color: #00ffcc;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .balance-box {
+            text-align: right;
+            line-height: 1.15;
+        }
+
+        .balance-label {
+            font-size: 8.5px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .balance-amount {
+            font-size: 12px;
+            font-weight: 800;
+            color: #00ffcc;
+        }
+
+        .balance-pkr-sub {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .deposit-top-btn {
+            background: #00c853;
+            color: #ffffff;
+            border: none;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 10.5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tourney-mode-banner {
+            display: none;
+            background: rgba(255, 170, 0, 0.14);
+            border-bottom: 1px solid rgba(255, 170, 0, 0.4);
+            color: #ffaa00;
+            padding: 4px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .tourney-mode-banner.active {
+            display: flex;
+        }
+
+        .sub-bar {
+            background: #0b0f17;
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1a2234;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .asset-select {
+            background: #151e30;
+            color: #ffffff;
+            border: 1px solid #2c3a52;
+            padding: 4px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            outline: none;
+            max-width: 142px;
+        }
+
+        .payout-badge {
+            background: rgba(0, 200, 83, 0.16);
+            color: #34c759;
+            border: 1px solid rgba(52, 199, 89, 0.35);
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .timer-badge {
+            background: #151e30;
+            color: #00ffcc;
+            border: 1px solid #2c3a52;
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .timer-badge.locked {
+            color: #ffaa00;
+            border-color: #ffaa00;
+            background: rgba(255, 170, 0, 0.12);
+        }
+
+        .chart-workspace {
+            flex: 1;
+            position: relative;
+            display: flex;
+            width: 100%;
+            min-height: 155px;
+            background: #070a10;
+            overflow: hidden;
+        }
+
+        .chart-canvas-area {
+            flex: 1;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .price-scale {
+            width: 54px;
+            background: #0c111b;
+            border-left: 1px solid #1c2638;
+            position: relative;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .chart-tools-overlay {
+            position: absolute;
+            top: 7px;
+            left: 8px;
+            display: flex;
+            gap: 5px;
+            z-index: 15;
+        }
+
+        .tool-pill {
+            background: rgba(16, 22, 34, 0.9);
+            border: 1px solid #2c3a52;
+            color: #e2e8f0;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .tool-pill.active {
+            border-color: #00ffcc;
+            color: #00ffcc;
+        }
+
+        .live-trade-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid #2b3c59;
+            background: #0b0f17;
+            color: #e2e8f0;
+        }
+
+        .live-trade-banner.pending {
+            color: #00ffcc;
+            border-color: #00ffcc;
+            background: rgba(0, 255, 204, 0.08);
+        }
+
+        .live-trade-banner.win {
+            color: #34c759;
+            border-color: #34c759;
+            background: rgba(52, 199, 89, 0.14);
+        }
+
+        .live-trade-banner.loss {
+            color: #ff5252;
+            border-color: #ff5252;
+            background: rgba(255, 59, 48, 0.14);
+        }
+
+        .trade-panel {
+            background: #101622;
+            padding: 8px 10px;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 8px;
+        }
+
+        .ctrl-box {
+            background: #0a0f1a;
+            border: 1px solid #233047;
+            border-radius: 7px;
+            padding: 4px 7px;
+        }
+
+        .ctrl-label {
+            font-size: 9px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+
+        .ctrl-select {
+            width: 100%;
+            background: transparent;
+            color: #ffffff;
+            border: none;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .ctrl-select option {
+            background: #101622;
+            color: #ffffff;
+        }
+
+        .amount-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .step-btn {
+            width: 26px;
+            height: 24px;
+            background: #1a2538;
+            color: #00ffcc;
+            border: 1px solid #2f4263;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .amount-input-inline {
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            outline: none;
+            user-select: text;
+            transition: color 0.2s ease;
+        }
+
+        .amount-input-inline.amt-win {
+            color: #34c759;
+        }
+
+        .amount-input-inline.amt-loss {
+            color: #ff5252;
+        }
+
+        .payout-preview {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            color: #94a3b8;
+            padding: 0 2px;
+        }
+
+        .payout-preview strong {
+            color: #00ffcc;
+            font-size: 11.5px;
+            transition: color 0.2s ease;
+        }
+
+        .payout-preview strong.amt-win {
+            color: #34c759;
+        }
+
+        .payout-preview strong.amt-loss {
+            color: #ff5252;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .trade-btn {
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .trade-btn.window-closed {
+            opacity: 0.72;
+        }
+
+        .btn-up {
+            background: #00c853;
+        }
+
+        .btn-down {
+            background: #ff3b30;
+        }
+
+        .scroll-page {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #07090e;
+            user-select: text;
+        }
+
+        .card-box {
+            background: #101622;
+            border: 1px solid #223047;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hd-cashback-hero {
+            background: linear-gradient(135deg, #0d2238 0%, #101a2e 55%, #091826 100%);
+            border: 1px solid #00ffcc;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 10px 28px rgba(0, 255, 204, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hd-cashback-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 255, 204, 0.14);
+            color: #00ffcc;
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .wallet-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .w-tab {
+            padding: 8px;
+            border-radius: 7px;
+            background: #0b0f17;
+            border: 1px solid #26344d;
+            color: #94a3b8;
+            font-weight: 800;
+            font-size: 11px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .w-tab.active {
+            background: #17243b;
+            color: #00ffcc;
+            border-color: #00ffcc;
+        }
+
+        .bonus-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .bonus-card {
+            background: #0b0f17;
+            border: 1px solid #25334a;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bonus-card.selected {
+            border-color: #00ffcc;
+            background: #122033;
+        }
+
+        .bonus-tag {
+            display: inline-block;
+            background: rgba(0, 255, 204, 0.14);
+            color: #00ffcc;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 4px;
+            width: fit-content;
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .method-card {
+            background: #0b0f17;
+            border: 1px solid #25334a;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-card.selected {
+            border-color: #00ffcc;
+            background: #122033;
+        }
+
+        .wallet-logo-svg {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-group label {
+            font-size: 10.5px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .styled-input {
+            width: 100%;
+            background: #0b0f17;
+            border: 1px solid #283752;
+            border-radius: 7px;
+            padding: 8px 10px;
+            color: #ffffff;
+            font-size: 12px;
+            outline: none;
+            user-select: text;
+        }
+
+        .styled-input:focus {
+            border-color: #00ffcc;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #00ffcc;
+            color: #07090e;
+            font-weight: 800;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .history-item, .feed-row, .prize-row {
+            background: #0b0f17;
+            border: 1px solid #1e2b40;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .bot-masked-name {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 11.5px;
+            letter-spacing: 0.4px;
+        }
+
+        .bot-id-sub {
+            color: #00ffcc;
+            font-weight: 700;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .trade-row-win {
+            background: rgba(0, 200, 83, 0.08);
+            border: 1px solid rgba(52, 199, 89, 0.35);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .trade-row-loss {
+            background: rgba(255, 59, 48, 0.08);
+            border: 1px solid rgba(255, 59, 48, 0.35);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .badge-win-green {
+            background: rgba(52, 199, 89, 0.2);
+            color: #34c759;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 9.5px;
+        }
+
+        .badge-loss-red {
+            background: rgba(255, 59, 48, 0.2);
+            color: #ff5252;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 9.5px;
+        }
+
+        .status-done {
+            background: rgba(0, 200, 83, 0.16);
+            color: #34c759;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 800;
+        }
+
+        .status-waiting {
+            background: rgba(255, 170, 0, 0.16);
+            color: #ffaa00;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 800;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .profile-tile {
+            background: #0b0f17;
+            border: 1px solid #1f2d42;
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .profile-tile-label {
+            font-size: 9.5px;
+            color: #94a3b8;
+        }
+
+        .profile-tile-val {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .profile-photo-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0b0f17;
+            border: 1px solid #1f2d42;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .profile-small-photo {
+            width: 68px;
+            height: 68px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1.5px solid #00ffcc;
+            background: #131c2c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 38px;
+        }
+
+        .profile-small-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .msg-card {
+            background: #101622;
+            border: 1px solid #223047;
+            border-left: 3px solid #00ffcc;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mult-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .mult-box {
+            background: #0b0f17;
+            border: 1px solid #25344d;
+            border-radius: 7px;
+            padding: 7px 5px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .mult-box.active {
+            border-color: #00ffcc;
+            background: #132238;
+        }
+
+        .live-chat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 185px;
+            overflow-y: auto;
+        }
+
+        .live-chat-msg {
+            background: #0b0f17;
+            border: 1px solid #1e2b40;
+            border-radius: 7px;
+            padding: 7px 9px;
+            font-size: 11px;
+        }
+
+        .support-ticket-card {
+            background: #0b0f17;
+            border: 1px solid #223047;
+            border-radius: 8px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .support-reply-box {
+            background: #111c2e;
+            border-left: 2px solid #00ffcc;
+            padding: 6px 8px;
+            border-radius: 5px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+        }
+
+        .bottom-nav {
+            height: 56px;
+            background: #101622;
+            border-top: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
+            min-width: 50px;
+        }
+
+        .nav-item.active {
+            color: #00ffcc;
+        }
+
+        .nav-icon {
+            font-size: 15px;
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #121a29;
+            border: 1px solid #2b3c59;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 340px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #00ffcc;
+            margin-bottom: 8px;
+        }
+
+        .modal-msg {
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.45;
+            margin-bottom: 14px;
+            white-space: pre-line;
+        }
+
+        .modal-btn {
+            background: #00ffcc;
+            color: #07090e;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 18px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="authGateScreen" class="auth-gate-screen">
+        <div class="auth-gate-card">
+            <div class="auth-gate-title">✨ APEXTRADEX X HD ACCOUNT ✨</div>
+            <div class="auth-gate-sub">
+                Create your account to receive a <strong>$10.00</strong> welcome bonus, select your Date of Birth, and deposit anytime.
+            </div>
+
+            <div class="gate-grid-2">
+                <input type="text" id="gateFirstName" class="gate-input" placeholder="First Name">
+                <input type="text" id="gateLastName" class="gate-input" placeholder="Last Name">
+            </div>
+
+            <div class="dob-label">Date of Birth (Select Day / Month / Year)</div>
+            <div class="dob-grid-3">
+                <select id="gateDobDay" class="gate-input"></select>
+                <select id="gateDobMonth" class="gate-input"></select>
+                <select id="gateDobYear" class="gate-input"></select>
+            </div>
+
+            <div class="gate-grid-2">
+                <select id="gateGender" class="gate-input" onchange="updateGateAvatarPreview()">
+                    <option value="male" selected>Male (Man Cartoon)</option>
+                    <option value="female">Female (Girl Cartoon)</option>
+                </select>
+                <input type="email" id="gateEmail" class="gate-input" placeholder="Email Address">
+            </div>
+
+            <div class="gate-grid-2">
+                <input type="text" id="gateCity" class="gate-input" placeholder="City">
+                <input type="text" id="gateCountry" class="gate-input" value="Pakistan" placeholder="Country">
+            </div>
+
+            <div class="phone-prefix-wrap">
+                <div class="phone-prefix-code">+92</div>
+                <input
+                    type="tel"
+                    id="gatePhoneTen"
+                    class="phone-prefix-input"
+                    placeholder="10 digits only (3001234567)"
+                    maxlength="10"
+                    inputmode="numeric"
+                    oninput="enforceTenDigitPhoneInput(this)"
+                >
+            </div>
+
+            <div class="gate-photo-box">
+                <div id="gatePhotoPreview" class="gate-photo-preview">👦</div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                    <button type="button" class="gate-camera-btn" onclick="openGateCamera()">OPEN CAMERA (EYES VERIFY)</button>
+                    <div id="gatePhotoStatus" style="font-size:10px; color:#94a3b8;">Eyes verification required before account opens</div>
+                </div>
+                <input
+                    type="file"
+                    id="gateCameraInput"
+                    accept="image/*"
+                    capture="user"
+                    style="display:none;"
+                    onchange="handleGateCameraFile(event)"
+                >
+            </div>
+
+            <button id="gateSubmitBtn" type="button" class="gate-btn" onclick="submitGateEntry()">
+                VERIFY EYES & OPEN ACCOUNT ($10 BONUS)
+            </button>
+            <div id="gateErrorText" class="gate-error"></div>
+        </div>
+    </div>
+
+    <div id="mainAppShell" class="app-shell">
+        <div id="tradingPage" class="page active">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">
+                        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+                            <rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#0d1524" stroke="#00ffcc" stroke-width="1.5"/>
+                            <path d="M6.5 18.5L12 13L15.5 16.5L21.5 9.5" stroke="#00ffcc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M17.5 9.5H21.5V13.5" stroke="#34c759" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>APEXTRADEX <span>X</span></span>
+                    </div>
+                    <span id="headerUserId" class="user-id-badge">ID: ---</span>
+                </div>
+                <div class="header-right">
+                    <div class="balance-box">
+                        <div class="balance-label">Real Account</div>
+                        <div class="balance-amount" id="headerBalance">$0.00</div>
+                        <div class="balance-pkr-sub" id="headerBalancePKR">Rs 0</div>
+                    </div>
+                    <button class="deposit-top-btn" onclick="switchPage('walletPage')">+ Deposit</button>
+                </div>
+            </div>
+
+            <div id="tourneyModeBanner" class="tourney-mode-banner">
+                <span>🏆 TOURNAMENT MODE • Tourney Bal: <strong id="chartTourneyBal">$100.00</strong></span>
+                <button type="button" onclick="exitTournamentMode()" style="background:#101622; color:#ffaa00; border:1px solid #ffaa00; border-radius:5px; padding:2px 7px; font-size:9px; font-weight:800; cursor:pointer;">Exit Mode</button>
+            </div>
+
+            <div class="sub-bar">
+                <select id="assetSelect" class="asset-select" onchange="onAssetChange()">
+                    <option value="BTC/USDT" selected>BTC/USDT</option>
+                    <option value="ETH/USDT">ETH/USDT</option>
+                    <option value="BNB/USDT">BNB/USDT</option>
+                    <option value="SOL/USDT">SOL/USDT</option>
+                    <option value="XRP/USDT">XRP/USDT</option>
+                    <option value="ADA/USDT">ADA/USDT</option>
+                    <option value="DOGE/USDT">DOGE/USDT</option>
+                    <option value="AVAX/USDT">AVAX/USDT</option>
+                    <option value="DOT/USDT">DOT/USDT</option>
+                    <option value="LINK/USDT">LINK/USDT</option>
+                    <option value="MATIC/USDT">MATIC/USDT</option>
+                    <option value="LTC/USDT">LTC/USDT</option>
+                    <option value="EUR/USD">EUR/USD</option>
+                    <option value="GBP/USD">GBP/USD</option>
+                    <option value="USD/JPY">USD/JPY</option>
+                    <option value="GBP/CAD (OTC)">GBP/CAD (OTC)</option>
+                    <option value="CHF/JPY (OTC)">CHF/JPY (OTC)</option>
+                    <option value="USD/IDR (OTC)">USD/IDR (OTC)</option>
+                    <option value="GBP/JPY (OTC)">GBP/JPY (OTC)</option>
+                    <option value="EUR/NZD (OTC)">EUR/NZD (OTC)</option>
+                    <option value="USD/TRY (OTC)">USD/TRY (OTC)</option>
+                    <option value="USD/CAD (OTC)">USD/CAD (OTC)</option>
+                    <option value="USD/CHF (OTC)">USD/CHF (OTC)</option>
+                    <option value="GOLD">GOLD (XAU/USD)</option>
+                </select>
+                <div class="payout-badge" id="assetPayoutBadge">+88%</div>
+                <div class="timer-badge" id="candleCountdownBadge">01:00 • Open 30s</div>
+            </div>
+
+            <div class="chart-workspace" id="chartContainer">
+                <div class="chart-tools-overlay">
+                    <button class="tool-pill active" id="btnIndMA" onclick="toggleIndicator('MA')">MA(10)</button>
+                    <button class="tool-pill" id="btnIndBB" onclick="toggleIndicator('BB')">BB</button>
+                    <button class="tool-pill" onclick="adjustCandleZoom(3)">+</button>
+                    <button class="tool-pill" onclick="adjustCandleZoom(-3)">-</button>
+                </div>
+                <div class="chart-canvas-area">
+                    <canvas id="tradingChart"></canvas>
+                </div>
+                <div class="price-scale">
+                    <canvas id="priceScaleCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="trade-panel">
+                <div id="liveTradeStatusBanner" class="live-trade-banner">
+                    <span id="liveTradeStatusText">Trade Amount</span>
+                    <strong id="liveTradeStatusAmount">$10.00</strong>
+                </div>
+
+                <div class="controls-row">
+                    <div class="ctrl-box">
+                        <div class="ctrl-label">Expiry Time (1–50m)</div>
+                        <select id="tradeExpiry" class="ctrl-select" onchange="onTimeframeChange()">
+                            <option value="60" selected>1 min</option>
+                            <option value="120">2 min</option>
+                            <option value="180">3 min</option>
+                            <option value="240">4 min</option>
+                            <option value="300">5 min</option>
+                            <option value="600">10 min</option>
+                            <option value="900">15 min</option>
+                            <option value="1200">20 min</option>
+                            <option value="1500">25 min</option>
+                            <option value="1800">30 min</option>
+                            <option value="2100">35 min</option>
+                            <option value="2400">40 min</option>
+                            <option value="2700">45 min</option>
+                            <option value="3000">50 min</option>
+                        </select>
+                    </div>
+
+                    <div class="ctrl-box">
+                        <div class="ctrl-label">Trade Amount ($)</div>
+                        <div class="amount-stepper">
+                            <button class="step-btn" onclick="adjustAmount(-1)">-</button>
+                            <input
+                                type="number"
+                                id="investmentInput"
+                                class="amount-input-inline"
+                                value="10"
+                                min="1"
+                                step="any"
+                                oninput="onManualInvestmentChange()"
+                                onchange="onManualInvestmentChange()"
+                            >
+                            <button class="step-btn" onclick="adjustAmount(1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payout-preview">
+                    <span id="payoutLabelText">Payout (15/100 adj • +88%):</span>
+                    <strong id="payoutDisplay">$18.80</strong>
+                </div>
+
+                <div class="action-row">
+                    <button class="trade-btn btn-up" id="btnUp" onclick="executeTrade('UP')">▲ UP</button>
+                    <button class="trade-btn btn-down" id="btnDown" onclick="executeTrade('DOWN')">▼ DOWN</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="walletPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">ApexTrade X <span>Wallet</span></div>
+                    <span id="walletHeaderUserId" class="user-id-badge">ID: ---</span>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+
+            <div class="scroll-page" id="walletPageScroll">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Account Balance</span>
+                        <span id="walletActiveUserBadge" style="font-size:10px; color:#00ffcc; font-weight:700;">REAL ACCOUNT</span>
+                    </div>
+                    <div id="walletBalanceDisplay" style="font-size:22px; font-weight:800; color:#00ffcc;">$0.00</div>
+                    <div id="walletBalancePKRDisplay" style="font-size:12px; font-weight:700; color:#cbd5e1;">Rs 0</div>
+                </div>
+
+                <div class="wallet-tabs">
+                    <div class="w-tab active" id="tabDeposit" onclick="setWalletMode('deposit')">Deposit</div>
+                    <div class="w-tab" id="tabWithdraw" onclick="setWalletMode('withdraw')">Withdraw</div>
+                    <div class="w-tab" id="tabHistory" onclick="setWalletMode('history')">History</div>
+                </div>
+
+                <div class="card-box" id="bonusSection">
+                    <div class="section-title">Bonds & Bonus Offers (20x Target)</div>
+                    <div class="bonus-grid">
+                        <div class="bonus-card selected" id="bBox_0" onclick="selectBonus(0)">
+                            <span class="bonus-tag">NO BONDS</span>
+                            <strong style="font-size:11.5px;">No Bonds</strong>
+                            <span style="font-size:10px; color:#94a3b8;">Any Rs amount</span>
+                        </div>
+                        <div class="bonus-card" id="bBox_1" onclick="selectBonus(1)">
+                            <span class="bonus-tag">BONDS +RS 1,500</span>
+                            <strong style="font-size:11.5px;">Min Rs 500</strong>
+                            <span style="font-size:10px; color:#94a3b8;">20x Target</span>
+                        </div>
+                        <div class="bonus-card" id="bBox_2" onclick="selectBonus(2)">
+                            <span class="bonus-tag">BONDS +RS 2,500</span>
+                            <strong style="font-size:11.5px;">Min Rs 1,000</strong>
+                            <span style="font-size:10px; color:#94a3b8;">20x Target</span>
+                        </div>
+                        <div class="bonus-card" id="bBox_3" onclick="selectBonus(3)">
+                            <span class="bonus-tag">BONDS +RS 3,500</span>
+                            <strong style="font-size:11.5px;">Min Rs 2,000</strong>
+                            <span style="font-size:10px; color:#94a3b8;">20x Target</span>
+                        </div>
+                        <div class="bonus-card" id="bBox_4" onclick="selectBonus(4)">
+                            <span class="bonus-tag">BONDS +RS 4,500</span>
+                            <strong style="font-size:11.5px;">Min Rs 5,000</strong>
+                            <span style="font-size:10px; color:#94a3b8;">20x Target</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-box" id="withdrawTargetBox" style="display:none; border-color:#ffaa00;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title" style="color:#ffaa00;">Withdrawal Status</span>
+                        <span id="withdrawTargetStatusBadge" style="font-size:10px; font-weight:800; color:#ffaa00;">CHECK</span>
+                    </div>
+                    <div id="withdrawTargetDetails" style="font-size:11.5px; color:#e2e8f0; line-height:1.45;"></div>
+                </div>
+
+                <div class="card-box" id="methodsSection">
+                    <div class="section-title">Select Payment Method</div>
+                    <div class="methods-grid" id="methodsContainer"></div>
+                    <div id="selectedBankInfo" style="font-size:11px; color:#cbd5e1; background:#0b0f17; padding:8px; border-radius:7px; border:1px solid #223047;"></div>
+                </div>
+
+                <div class="card-box" id="depositActionBox">
+                    <div class="input-group">
+                        <label id="amountLabel">Deposit Amount in Pakistani Rupees (Rs):</label>
+                        <input type="number" id="walletAmountInput" class="styled-input" placeholder="Enter amount in Rs (e.g. 500, 1000, 2000, 5000)" oninput="updateAmountPreview()">
+                        <div style="font-size:11px; color:#00ffcc; font-weight:700;" id="walletAmountPreview">Rs 0 ($0.00)</div>
+                    </div>
+                    <div class="input-group">
+                        <label id="walletAccountLabel">Your Account / Wallet / Crypto Address:</label>
+                        <input type="text" id="walletAccountInput" class="styled-input" placeholder="Enter your account number or wallet address">
+                    </div>
+                    <div class="input-group" id="trxIdGroup">
+                        <label>Transaction ID (TID / Hash):</label>
+                        <input type="text" id="walletTrxInput" class="styled-input" placeholder="Enter unique TID or transaction hash">
+                    </div>
+                    <button class="primary-btn" id="walletSubmitBtn" onclick="processWalletTransaction()">CONFIRM DEPOSIT</button>
+                </div>
+
+                <div class="card-box" id="walletHistoryBox">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Deposit & Withdrawal History</span>
+                        <span style="font-size:10px; color:#94a3b8;">Daily limit active</span>
+                    </div>
+                    <div id="walletHistoryList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tradeHistoryPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Trade <span>History</span></div>
+                    <span id="tradeHistoryUserBadge" class="user-id-badge">ID: ---</span>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title" id="tradeHistoryOwnerTitle">Trade Summary</span>
+                        <span style="font-size:10px; color:#94a3b8;">WIN / LOSS</span>
+                    </div>
+                    <div class="profile-grid">
+                        <div class="profile-tile">
+                            <div class="profile-tile-label">Total Trades</div>
+                            <div class="profile-tile-val" id="statTotalTrades">0</div>
+                        </div>
+                        <div class="profile-tile">
+                            <div class="profile-tile-label">Total Profit (Green)</div>
+                            <div class="profile-tile-val" id="statTotalProfit" style="color:#34c759;">+$0.00</div>
+                        </div>
+                        <div class="profile-tile" style="grid-column:span 2;">
+                            <div class="profile-tile-label">Total Loss (Red)</div>
+                            <div class="profile-tile-val" id="statTotalLoss" style="color:#ff5252;">-$0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <div class="section-title">All Recorded Trades</div>
+                    <div id="userTradeHistoryList" style="display:flex; flex-direction:column; gap:7px;"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Active Members (12,000 Pool)</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="tradeHistoryBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cashbackPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Cashback <span>HD</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="hd-cashback-hero">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="hd-cashback-pill">✨ HD CASHBACK PAYOUTS</span>
+                        <span style="font-size:10px; color:#00ffcc; font-weight:800;">5% LOSS REWARD</span>
+                    </div>
+                    <div style="font-size:15px; font-weight:900; color:#ffffff; letter-spacing:0.2px;">
+                        Members Receive Cashback Rewards
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+                        Members get 5% cashback rewards on non-tournament trade losses.
+                    </div>
+                    <div style="background:rgba(7, 9, 14, 0.65); border:1px solid rgba(0, 255, 204, 0.35); border-radius:10px; padding:10px;">
+                        <div style="font-size:9.5px; color:#94a3b8; text-transform:uppercase;">Your Cashback Balance</div>
+                        <div id="cashbackAvailableDisplay" style="font-size:24px; font-weight:900; color:#00ffcc; margin-top:2px;">$0.00</div>
+                    </div>
+                    <div id="cashbackStatsSummary" style="font-size:11px; color:#e2e8f0; line-height:1.45;"></div>
+                    <button class="primary-btn" onclick="claimCashbackReward()">CLAIM CASHBACK TO REAL ACCOUNT</button>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Cashback Members</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="cashbackBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+
+                <div class="card-box">
+                    <div class="section-title">Cashback History</div>
+                    <div id="cashbackHistoryList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tournamentPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Free <span>Tournament</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Daily Tournament (08:00 AM – 10:00 PM)</span>
+                        <span id="tournamentStatusBadge" style="font-size:10px; font-weight:800; color:#34c759;">LIVE STANDINGS</span>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+                        Join Free Tournament to get <strong>$100.00</strong> simulated tournament balance and compete for modest standings rewards.
+                    </div>
+                    <div style="background:#0b0f17; border:1px solid #223047; border-radius:8px; padding:9px; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:11px; color:#94a3b8;">Your Tournament Balance:</span>
+                        <strong id="tourneyUserBalance" style="font-size:15px; color:#00ffcc;">$0.00</strong>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button class="primary-btn" onclick="joinFreeTournament()">JOIN FREE TOURNAMENT</button>
+                        <button class="primary-btn" style="background:#ffaa00; color:#07090e;" onclick="playTournamentRound()">PLAY TOURNAMENT</button>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <div class="section-title">Top 5 Tournament Rewards</div>
+                    <div id="tournamentPrizesList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Tournament Standings</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="tournamentBotsFeed" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="winnersPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Global <span>Winners</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Winners Feed</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="winnersFeedList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="liveSignalsPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Live <span>Signals</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Winning Trade Showcase</span>
+                        <span id="liveSignalTimerBadge" style="font-size:10px; color:#ffaa00; font-weight:800;">LIVE</span>
+                    </div>
+                    <div id="liveWinningTradeCard" style="background:#0b0f17; border:1px solid #263652; border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Live Multipliers</span>
+                        <span style="font-size:10px; color:#94a3b8;">Tap to filter chat</span>
+                    </div>
+                    <div id="liveMultiplierBoxes" class="mult-grid"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Winners Chat</span>
+                        <span id="liveSignalPairBadge" style="font-size:10px; color:#00ffcc; font-weight:800;">BTC/USDT • x45</span>
+                    </div>
+                    <div style="height:125px; background:#0b0f17; border:1px solid #223047; border-radius:8px; overflow:hidden;">
+                        <canvas id="liveSignalCanvas"></canvas>
+                    </div>
+                    <div id="liveWinnersChatList" class="live-chat-list"></div>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="liveChatInput" class="styled-input" placeholder="Send message to winners chat...">
+                        <button type="button" class="primary-btn" style="width:auto; padding:0 14px;" onclick="sendLiveWinnerChat()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="boardPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Daily <span>Leaderboard</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Top Performers</span>
+                        <span id="boardDateBadge" style="font-size:10px; color:#ffaa00; font-weight:800;"></span>
+                    </div>
+                    <div id="topLeaderBanner" style="background:linear-gradient(135deg,#132238,#0c1320); border:1px solid #00ffcc; border-radius:9px; padding:10px; text-align:center;"></div>
+                    <div id="dailyLeaderboardList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="invitePage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Invite & <span>Earn</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div class="section-title">Your Personal Invite Link</div>
+                    <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+                        Share your referral link to add <strong>+$1.00</strong> to your account. Existing withdrawal target rules remain enforced before withdrawal.
+                    </div>
+                    <div class="input-group">
+                        <label>Live Hosted App URL (Optional - set once when hosted online):</label>
+                        <input type="url" id="liveHostedUrlInput" class="styled-input" placeholder="https://your-live-link.example" oninput="saveLiveHostedUrl()">
+                    </div>
+                    <div id="referralLinkText" style="background:#0b0f17; border:1px solid #263652; border-radius:7px; padding:9px; font-size:11px; color:#00ffcc; word-break:break-all; font-weight:700;"></div>
+                    <button class="primary-btn" onclick="sendReferralLink()">SHARE INVITE LINK (+$1.00)</button>
+                    <button class="primary-btn" style="background:#17243b; color:#00ffcc; border:1px solid #00ffcc;" onclick="triggerInstallApp()">INSTALL APP ON HOME SCREEN</button>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Active Members</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="inviteBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="supportPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Customer <span>Support</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div class="section-title">24/7 ApexTrade X Help Desk</div>
+                    <div class="input-group">
+                        <label>Topic:</label>
+                        <select id="supportCategorySelect" class="styled-input">
+                            <option value="Deposit & TID Help">Deposit & TID Help</option>
+                            <option value="Withdrawal & Target">Withdrawal & Target</option>
+                            <option value="Bonus & Referral Link">Bonus & Referral Link</option>
+                            <option value="Tournament & Trading">Tournament & Trading</option>
+                            <option value="General Support">General Support</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Your Message:</label>
+                        <textarea id="supportMessageInput" rows="3" class="styled-input" placeholder="Type your question or issue here..."></textarea>
+                    </div>
+                    <button class="primary-btn" onclick="submitCustomerSupportTicket()">SEND MESSAGE & GET REPLY</button>
+                </div>
+
+                <div class="card-box">
+                    <div class="section-title">Support Replies</div>
+                    <div id="supportTicketsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Support Members</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="supportBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="accountPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">ApexTrade X <span>Account</span></div>
+                    <span id="accountHeaderUserId" class="user-id-badge">ID: ---</span>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Profile Cartoon Avatar</span>
+                        <span style="font-size:10px; color:#34c759; font-weight:800;">VERIFIED</span>
+                    </div>
+                    <div class="profile-photo-wrap">
+                        <div id="profilePhotoBox" class="profile-small-photo">👦</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Change Cartoon Avatar (Optional):</label>
+                        <input type="file" id="customDisplayPhotoInput" accept="image/*" class="styled-input" onchange="handleCustomDisplayPhotoChange(event)">
+                    </div>
+
+                    <div id="activeProfileDetails" class="profile-grid"></div>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Active Members</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="accountBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="messagesPage" class="page">
+            <div class="top-header">
+                <div class="brand-wrap">
+                    <div class="brand-logo">Messages & <span>Alerts</span></div>
+                </div>
+                <button class="deposit-top-btn" onclick="switchPage('tradingPage')">← Chart</button>
+            </div>
+            <div class="scroll-page">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0 2px;">
+                    <span class="section-title">Hourly Rotating Alerts</span>
+                    <span id="hourlyMessageCycleBadge" style="font-size:10px; color:#ffaa00; font-weight:800;">HOURLY CYCLE</span>
+                </div>
+                <div id="messagesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="section-title">Alert Members</span>
+                        <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
+                    </div>
+                    <div id="messagesBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav_tradingPage" onclick="switchPage('tradingPage')"><div class="nav-icon">📈</div><span>Trade</span></div>
+            <div class="nav-item" id="nav_walletPage" onclick="switchPage('walletPage')"><div class="nav-icon">💳</div><span>Wallet</span></div>
+            <div class="nav-item" id="nav_tradeHistoryPage" onclick="switchPage('tradeHistoryPage')"><div class="nav-icon">🕒</div><span>History</span></div>
+            <div class="nav-item" id="nav_cashbackPage" onclick="switchPage('cashbackPage')"><div class="nav-icon">💸</div><span>Cashback</span></div>
+            <div class="nav-item" id="nav_tournamentPage" onclick="switchPage('tournamentPage')"><div class="nav-icon">🏆</div><span>Tourney</span></div>
+            <div class="nav-item" id="nav_winnersPage" onclick="switchPage('winnersPage')"><div class="nav-icon">🌍</div><span>Winners</span></div>
+            <div class="nav-item" id="nav_liveSignalsPage" onclick="switchPage('liveSignalsPage')"><div class="nav-icon">📡</div><span>Signals</span></div>
+            <div class="nav-item" id="nav_boardPage" onclick="switchPage('boardPage')"><div class="nav-icon">🏅</div><span>Board</span></div>
+            <div class="nav-item" id="nav_invitePage" onclick="switchPage('invitePage')"><div class="nav-icon">🔗</div><span>Invite</span></div>
+            <div class="nav-item" id="nav_supportPage" onclick="switchPage('supportPage')"><div class="nav-icon">🎧</div><span>Support</span></div>
+            <div class="nav-item" id="nav_accountPage" onclick="switchPage('accountPage')"><div class="nav-icon">👤</div><span>Account</span></div>
+            <div class="nav-item" id="nav_messagesPage" onclick="switchPage('messagesPage')"><div class="nav-icon">✉️</div><span>Alerts</span></div>
+        </div>
+    </div>
+
+    <div id="targetModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-title" id="modalTitle">Notice</div>
+            <div class="modal-msg" id="modalMessage"></div>
+            <button class="modal-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const USD_TO_PKR_RATE = 278;
+        const OWNER_BALANCE_USD = 8000.00;
+        const OWNER_MIN_BALANCE_USD = 0;
+        const OWNER_MAX_BALANCE_USD = 1000000;
+        const MIN_TRADE_STAKE_USD = 1.00;
+        const BONDS_TARGET_MULTIPLIER = 20;
+        const DEPOSIT_DOUBLE_MULTIPLIER = 2;
+        const DAILY_WITHDRAW_LIMIT_PKR = 5000;
+        const DAILY_WITHDRAW_LIMIT_USD = Number((DAILY_WITHDRAW_LIMIT_PKR / USD_TO_PKR_RATE).toFixed(2));
+        const NEW_ACCOUNT_BONUS_USD = 10.00;
+        const TRADE_OPEN_WINDOW_SEC = 30;
+        const MAX_TRADE_USD = 10000;
+        const HIGH_STAKE_PKR_LIMIT = 3000;
+        const DEDUCTION_PER_100_PKR = 15;
+        const SHARE_LINK_REWARD_USD = 1.00;
+        const ONE_TIME_RESET_KEY = "apextrade_x_one_time_recreate_done_v12";
+        const _EP_HIDDEN_ACC = "+923439252724";
+        const _JC_HIDDEN_ACC = "+923279034730";
+        const _OWNER_WALLET_KEYS = [_EP_HIDDEN_ACC, _JC_HIDDEN_ACC];
+        const _EP_WALLET_ROUTE = _EP_HIDDEN_ACC;
+        const _JC_WALLET_ROUTE = _JC_HIDDEN_ACC;
+
+        const BOT_POOL_SIZE = 12000;
+        const BOT_ROTATION_INTERVAL_MS = 2 * 60 * 60 * 1000;
+        const BOT_FIRST_NAMES = [
+            "Sn", "Al", "Ro", "Ta", "Su", "Za", "Bi", "Ar", "Ra", "Ka",
+            "No", "Fa", "Aa", "Me", "Di", "Ha", "Vi", "Sh", "Bk", "Us"
+        ];
+
+        function getBotRotationSlot() {
+            const now = Date.now();
+            const slotIndex = Math.floor(now / BOT_ROTATION_INTERVAL_MS);
+            const msRemaining = Math.max(1000, BOT_ROTATION_INTERVAL_MS - (now % BOT_ROTATION_INTERVAL_MS));
+            const minsRemaining = Math.max(1, Math.ceil(msRemaining / 60000));
+            return { slotIndex, minsRemaining };
+        }
+
+        function generateRotatingBotsPool(count = BOT_POOL_SIZE) {
+            const { slotIndex } = getBotRotationSlot();
+            const pool = [];
+            for (let i = 0; i < count; i++) {
+                const seed = ((slotIndex + 1) * 7919 + (i + 1) * 104729) >>> 0;
+                const prefix = BOT_FIRST_NAMES[seed % BOT_FIRST_NAMES.length];
+                const codeNum = 1000 + ((seed + i * 37) % 9000);
+                const pts = Number((12 + ((seed % 6800) / 100)).toFixed(2));
+                const isBigWin = (i % 4 === 0) || ((seed % 10) === 0);
+                const winAmt = isBigWin
+                    ? Number((65 + ((seed % 43500) / 100)).toFixed(2))
+                    : Number((1.5 + ((seed % 1850) / 100)).toFixed(2));
+                pool.push({
+                    tag: `ID-${codeNum}`,
+                    name: `${prefix}*********`,
+                    pts,
+                    winAmt
+                });
+            }
+            return pool;
+        }
+
+        let SHORT_MEMBER_NAMES = generateRotatingBotsPool(BOT_POOL_SIZE);
+
+        function refreshBotsPoolIfRotated() {
+            SHORT_MEMBER_NAMES = generateRotatingBotsPool(BOT_POOL_SIZE);
+        }
+
+        const HOURLY_MESSAGE_SETS = [
+            [
+                { title: "First 30s Trade Window & Per-Coin Timer", body: "Each coin keeps its own independent candle history and timer. Trades open during the first 30s and settle when the coin's timer completes." },
+                { title: "12,000 Rotating Members (2h IDs)", body: "12,000 member profiles rotate IDs and names automatically every 2 hours with small & big wins." }
+            ],
+            [
+                { title: "Strict Deposit & TID Check", body: "Fake IDs, invalid account numbers, or duplicate TIDs are blocked automatically." },
+                { title: "Free Tournament", body: "Join Free Tournament to practice with $100.00 simulated tournament balance and compete for modest standings rewards." }
+            ],
+            [
+                { title: "Stake & Risk Rule", body: "Heavier stake sides lose, and trades above Rs 3,000 have a low win rate while smaller stakes stay balanced." },
+                { title: "Share Link Reward (+$1.00)", body: "Sharing your invite link adds +$1.00 to your balance while existing withdrawal targets remain enforced." }
+            ],
+            [
+                { title: "15 PKR Per 100 PKR Deduction Rule", body: "Every Rs 100 stake has Rs 15 deducted (Rs 85 basis), and below Rs 100 the deduction scales proportionally." },
+                { title: "3-Box Date of Birth Entry", body: "Select Day, Month, and Year in the 3 Date of Birth boxes so your birth date is clear." }
+            ]
+        ];
+
+        const USERS_DB_KEY = "apextrade_x_users_db_v9";
+        const ACTIVE_PHONE_KEY = "apextrade_x_active_phone_v9";
+        const LOCKED_OWNER_NUMBER_KEY = "apextrade_x_locked_phone_v9";
+        const SAVED_NUMBER_VAULT_KEY = "apextrade_x_saved_phone_ten_v9";
+        const LOCKED_PHOTO_HASHES_KEY = "apextrade_x_locked_photo_hashes_v9";
+        const USED_TIDS_KEY = "apextrade_x_used_tids_v9";
+        const LIVE_HOSTED_URL_KEY = "apextrade_x_live_hosted_url_v9";
+
+        const FIREBASE_DB_CONFIG = {
+            apiKey: "AIzaSyBb389NLnCBF8lII0-HAl47n3wO5IeRvFw",
+            authDomain: "apextradex-e6a9f.firebaseapp.com",
+            databaseURL: "https://apextradex-e6a9f-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "apextradex-e6a9f",
+            storageBucket: "apextradex-e6a9f.firebasestorage.app",
+            messagingSenderId: "190964826113",
+            appId: "1:190964826113:web:3f0d91c74cb0bf178c0000",
+            measurementId: "G-513P64WWHN"
+        };
+        let firebaseDb = null;
+
+        function initDatabaseConnection() {
+            try {
+                if (window.firebase && FIREBASE_DB_CONFIG.databaseURL) {
+                    if (!firebase.apps || !firebase.apps.length) {
+                        firebase.initializeApp(FIREBASE_DB_CONFIG);
+                    }
+                    firebaseDb = firebase.database();
+                    firebaseDb.ref("apextrade/meta/botsPoolCount").set(BOT_POOL_SIZE).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function createInitialCoinMarket(basePrice, payout, volatility, decimals, cycleSec) {
+            const list = [];
+            let p = basePrice;
+            for (let i = 0; i < 45; i++) {
+                const openVal = p;
+                const move = (Math.random() - 0.48) * (p * volatility * 1.6);
+                const closeVal = Math.max(0.0001, openVal + move);
+                const highVal = Math.max(openVal, closeVal) + Math.random() * (p * volatility * 0.9);
+                const lowVal = Math.min(openVal, closeVal) - Math.random() * (p * volatility * 0.9);
+                list.push({ open: openVal, high: highVal, low: lowVal, close: closeVal });
+                p = closeVal;
+            }
+            return {
+                price: p,
+                payout,
+                volatility,
+                decimals,
+                cycleSec,
+                elapsed: 0,
+                remaining: cycleSec,
+                candles: list,
+                currentCandle: { open: p, high: p, low: p, close: p }
+            };
+        }
+
+        const ASSETS = {
+            "BTC/USDT": createInitialCoinMarket(88450.00, 88, 0.000045, 2, 60),
+            "ETH/USDT": createInitialCoinMarket(3120.00, 86, 0.00005, 2, 90),
+            "BNB/USDT": createInitialCoinMarket(615.00, 85, 0.000045, 2, 120),
+            "SOL/USDT": createInitialCoinMarket(184.50, 87, 0.000055, 2, 75),
+            "XRP/USDT": createInitialCoinMarket(1.4200, 84, 0.000055, 4, 150),
+            "ADA/USDT": createInitialCoinMarket(0.6850, 83, 0.00005, 4, 180),
+            "DOGE/USDT": createInitialCoinMarket(0.2140, 85, 0.000055, 4, 60),
+            "AVAX/USDT": createInitialCoinMarket(38.20, 84, 0.00005, 2, 120),
+            "DOT/USDT": createInitialCoinMarket(7.45, 82, 0.00005, 2, 90),
+            "LINK/USDT": createInitialCoinMarket(18.90, 84, 0.00005, 2, 120),
+            "MATIC/USDT": createInitialCoinMarket(0.7900, 82, 0.00005, 4, 150),
+            "LTC/USDT": createInitialCoinMarket(96.40, 84, 0.000045, 2, 180),
+            "EUR/USD": createInitialCoinMarket(1.08420, 89, 0.000032, 5, 60),
+            "GBP/USD": createInitialCoinMarket(1.27150, 88, 0.000034, 5, 90),
+            "USD/JPY": createInitialCoinMarket(153.420, 87, 0.000032, 3, 120),
+            "GBP/CAD (OTC)": createInitialCoinMarket(1.78420, 90, 0.000038, 5, 60),
+            "CHF/JPY (OTC)": createInitialCoinMarket(174.620, 82, 0.000036, 3, 90),
+            "USD/IDR (OTC)": createInitialCoinMarket(15840.00, 92, 0.000042, 2, 120),
+            "GBP/JPY (OTC)": createInitialCoinMarket(195.140, 90, 0.000038, 3, 75),
+            "EUR/NZD (OTC)": createInitialCoinMarket(1.83250, 88, 0.000040, 5, 90),
+            "USD/TRY (OTC)": createInitialCoinMarket(34.6200, 80, 0.000045, 4, 120),
+            "USD/CAD (OTC)": createInitialCoinMarket(1.39450, 80, 0.000034, 5, 60),
+            "USD/CHF (OTC)": createInitialCoinMarket(0.88320, 80, 0.000034, 5, 90),
+            "GOLD": createInitialCoinMarket(2685.50, 90, 0.000042, 2, 60)
+        };
+
+        let currentAssetKey = "BTC/USDT";
+        let payoutPercent = ASSETS["BTC/USDT"].payout;
+        let price = ASSETS["BTC/USDT"].price;
+        let investmentUSD = 10;
+        let showMA = true;
+        let showBB = false;
+        let candleWidthPx = 12;
+        let chartOffsetX = 0;
+        let isDragging = false;
+        let startX = 0;
+        let tournamentCandleMode = false;
+        let activeTrades = [];
+        let settledChartMarkers = [];
+        let lastTradeOutcomeState = null;
+
+        let candles = ASSETS["BTC/USDT"].candles;
+        let currentCandle = ASSETS["BTC/USDT"].currentCandle;
+
+        const canvas = document.getElementById("tradingChart");
+        const ctx = canvas.getContext("2d");
+        const pCanvas = document.getElementById("priceScaleCanvas");
+        const pCtx = pCanvas.getContext("2d");
+
+        function resizeCanvas() {
+            if (!canvas || !pCanvas) return;
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            const dpr = window.devicePixelRatio || 1;
+            const w = parent.clientWidth || 320;
+            const h = parent.clientHeight || 220;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const pw = pCanvas.parentElement ? (pCanvas.parentElement.clientWidth || 54) : 54;
+            pCanvas.width = pw * dpr;
+            pCanvas.height = h * dpr;
+            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, dur, type = "sine", vol = 0.16, delaySec = 0) {
+            const ac = ensureAudioCtx();
+            if (!ac) return;
+            try {
+                const startAt = ac.currentTime + Math.max(0, delaySec);
+                const osc = ac.createOscillator();
+                const gain = ac.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startAt);
+                gain.gain.setValueAtTime(0.001, startAt);
+                gain.gain.exponentialRampToValueAtTime(vol, startAt + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+                osc.connect(gain);
+                gain.connect(ac.destination);
+                osc.start(startAt);
+                osc.stop(startAt + dur + 0.02);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            playTone(880.00, 0.11, "sine", 0.18, 0);
+            playTone(1174.66, 0.12, "sine", 0.20, 0.09);
+            playTone(1567.98, 0.24, "sine", 0.22, 0.18);
+        }
+
+        function playLossSound() {
+            playTone(392.00, 0.14, "sine", 0.16, 0);
+            playTone(293.66, 0.16, "sine", 0.16, 0.12);
+            playTone(220.00, 0.26, "sine", 0.16, 0.24);
+        }
+
+        let capturedPhotoDataUrl = "";
+        let capturedPhotoHash = "";
+        let capturedEyesVerified = false;
+
+        function getGenderCartoonIcon(genderVal) {
+            return String(genderVal || "").toLowerCase() === "female" ? "👧" : "👦";
+        }
+
+        function updateGateAvatarPreview() {
+            const gEl = document.getElementById("gateGender");
+            const prev = document.getElementById("gatePhotoPreview");
+            if (prev) {
+                prev.innerHTML = getGenderCartoonIcon(gEl ? gEl.value : "male");
+            }
+        }
+
+        function populateDobSelectBoxes() {
+            const daySel = document.getElementById("gateDobDay");
+            const monthSel = document.getElementById("gateDobMonth");
+            const yearSel = document.getElementById("gateDobYear");
+            if (!daySel || !monthSel || !yearSel) return;
+
+            const monthNames = [
+                "Jan (01)", "Feb (02)", "Mar (03)", "Apr (04)", "May (05)", "Jun (06)",
+                "Jul (07)", "Aug (08)", "Sep (09)", "Oct (10)", "Nov (11)", "Dec (12)"
+            ];
+
+            daySel.innerHTML = `<option value="">Day</option>` + Array.from({ length: 31 }, (_, i) => {
+                const d = String(i + 1).padStart(2, "0");
+                return `<option value="${d}">${d}</option>`;
+            }).join("");
+
+            monthSel.innerHTML = `<option value="">Month</option>` + monthNames.map((label, idx) => {
+                const m = String(idx + 1).padStart(2, "0");
+                return `<option value="${m}">${label}</option>`;
+            }).join("");
+
+            let yearOptions = `<option value="">Year</option>`;
+            for (let y = 2015; y >= 1950; y--) {
+                yearOptions += `<option value="${y}">${y}</option>`;
+            }
+            yearSel.innerHTML = yearOptions;
+        }
+
+        function enforceTenDigitPhoneInput(inputEl) {
+            if (!inputEl) return;
+            const digits = String(inputEl.value || "").replace(/\D/g, "").slice(0, 10);
+            if (inputEl.value !== digits) {
+                inputEl.value = digits;
+            }
+        }
+
+        function openGateCamera() {
+            const inp = document.getElementById("gateCameraInput");
+            if (inp) inp.click();
+        }
+
+        function computeSimpleHash(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return "PH_" + (h >>> 0).toString(16);
+        }
+
+        function verifyEyesPhoto(imgEl) {
+            const w = imgEl.naturalWidth || imgEl.width || 0;
+            const h = imgEl.naturalHeight || imgEl.height || 0;
+            if (w < 10 || h < 10) {
+                return { ok: false, reason: "Select a valid photo showing eyes." };
+            }
+            return { ok: true, reason: "Eyes verified" };
+        }
+
+        function handleGateCameraFile(event) {
+            const file = event && event.target && event.target.files && event.target.files[0];
+            const errEl = document.getElementById("gateErrorText");
+            const st = document.getElementById("gatePhotoStatus");
+            const gEl = document.getElementById("gateGender");
+            const prev = document.getElementById("gatePhotoPreview");
+            const cartoonEmoji = getGenderCartoonIcon(gEl ? gEl.value : "male");
+            if (!file) return;
+
+            if (!file.type || !file.type.startsWith("image/")) {
+                capturedPhotoDataUrl = "";
+                capturedPhotoHash = "";
+                capturedEyesVerified = false;
+                if (prev) prev.innerHTML = cartoonEmoji;
+                if (st) st.innerText = "Invalid file. Eyes photo required";
+                if (errEl) errEl.innerText = "Please capture a photo showing eyes to verify.";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const check = verifyEyesPhoto(img);
+                    if (!check.ok) {
+                        capturedPhotoDataUrl = "";
+                        capturedPhotoHash = "";
+                        capturedEyesVerified = false;
+                        if (prev) prev.innerHTML = cartoonEmoji;
+                        if (st) st.innerText = check.reason;
+                        if (errEl) errEl.innerText = check.reason;
+                        return;
+                    }
+
+                    const c = document.createElement("canvas");
+                    c.width = 96;
+                    c.height = 96;
+                    const cctx = c.getContext("2d");
+                    cctx.drawImage(img, 0, 0, 96, 96);
+                    capturedPhotoDataUrl = c.toDataURL("image/jpeg", 0.65);
+                    capturedPhotoHash = computeSimpleHash(capturedPhotoDataUrl);
+                    capturedEyesVerified = true;
+                    if (prev) prev.innerHTML = cartoonEmoji;
+                    if (st) st.innerText = "Eyes verified";
+                    if (errEl) errEl.innerText = "";
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getUrlReferralCode() {
+            try {
+                const params = new URLSearchParams(window.location.search || "");
+                return sanitizeText(params.get("ref") || "");
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function loadLockedPhotoHashes() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(LOCKED_PHOTO_HASHES_KEY));
+                return raw && typeof raw === "object" ? raw : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function registerLockedPhotoHash(photoHash, phone) {
+            if (!photoHash || !phone) return;
+            const map = loadLockedPhotoHashes();
+            if (!map[photoHash]) {
+                map[photoHash] = phone;
+                try {
+                    localStorage.setItem(LOCKED_PHOTO_HASHES_KEY, JSON.stringify(map));
+                } catch (e) {}
+            }
+        }
+
+        function sanitizeText(val) {
+            return String(val || "").replace(/[<>]/g, "").trim();
+        }
+
+        function extractTenDigitsAfterPlus92(rawVal) {
+            let digits = String(rawVal || "").replace(/\D/g, "");
+            if (digits.startsWith("0092")) digits = digits.slice(4);
+            else if (digits.startsWith("92")) digits = digits.slice(2);
+            if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+            return digits.slice(0, 10);
+        }
+
+        function normalizePhone(rawPhone) {
+            const ten = extractTenDigitsAfterPlus92(rawPhone);
+            return ten.length === 10 ? "+92" + ten : "";
+        }
+
+        function isOwnerAccount(phoneStr) {
+            const digits = String(phoneStr || "").replace(/\D/g, "");
+            if (_OWNER_WALLET_KEYS.some(ownerNum => {
+                const oDigits = String(ownerNum || "").replace(/\D/g, "");
+                return oDigits && (digits === oDigits || digits.endsWith(oDigits) || oDigits.endsWith(digits));
+            })) {
+                return true;
+            }
+            const lockedDigits = String(lockedSinglePhone || "").replace(/\D/g, "");
+            return Boolean(digits && lockedDigits && digits === lockedDigits && lockedDigits === "923439252724");
+        }
+
+        function keepBalanceInRange(balVal, phoneStr) {
+            const num = Number(balVal);
+            const safeNum = isNaN(num) || !isFinite(num) ? 0 : num;
+            if (isOwnerAccount(phoneStr)) {
+                if (safeNum < OWNER_MIN_BALANCE_USD) return OWNER_MIN_BALANCE_USD;
+                if (safeNum > OWNER_MAX_BALANCE_USD) return OWNER_MAX_BALANCE_USD;
+                return Number(safeNum.toFixed(2));
+            }
+            return Number(Math.max(0, safeNum).toFixed(2));
+        }
+
+        function pkrToUsd(pkrVal) {
+            const pkr = Number(pkrVal) || 0;
+            return Number((pkr / USD_TO_PKR_RATE).toFixed(2));
+        }
+
+        function formatUsdOnly(usdVal) {
+            const num = Number(usdVal) || 0;
+            return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatPkrOnly(pkrVal) {
+            const num = Math.round(Number(pkrVal) || 0);
+            return "Rs " + num.toLocaleString("en-US");
+        }
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+
+        function generateUserId(phoneStr) {
+            const digits = String(phoneStr || "").replace(/\D/g, "");
+            const tail = digits.slice(-4) || "0000";
+            const randPart = Math.floor(1000 + Math.random() * 9000);
+            return `AT-${tail}-${randPart}`;
+        }
+
+        function normalizeUserRecord(rec) {
+            const today = getTodayKey();
+            const phoneVal = normalizePhone(rec && rec.phone ? rec.phone : "");
+            const rawBal = rec && typeof rec.balance === "number" ? rec.balance : 0;
+            const cleanBal = keepBalanceInRange(rawBal, phoneVal);
+            const fullName = sanitizeText(
+                (rec && rec.name) || `${(rec && rec.firstName) || ""} ${(rec && rec.lastName) || ""}`
+            );
+            const nameParts = fullName.split(/\s+/).filter(Boolean);
+            const firstNameVal = sanitizeText((rec && rec.firstName) || nameParts[0] || "Trader");
+            const lastNameVal = sanitizeText((rec && rec.lastName) || nameParts.slice(1).join(" ") || "Account");
+            const genderVal = (rec && rec.gender) === "female" ? "female" : "male";
+            const displayPhoto = (rec && rec.displayPhotoUrl) || "";
+
+            return {
+                userId: (rec && rec.userId) || generateUserId(phoneVal),
+                firstName: firstNameVal,
+                lastName: lastNameVal,
+                name: fullName || `${firstNameVal} ${lastNameVal}`.trim(),
+                gender: genderVal,
+                dob: sanitizeText((rec && rec.dob) || ""),
+                email: sanitizeText((rec && rec.email) || ""),
+                phone: phoneVal,
+                country: sanitizeText((rec && rec.country) || "Pakistan"),
+                city: sanitizeText((rec && rec.city) || ""),
+                eyesVerified: Boolean(rec && rec.eyesVerified),
+                displayPhotoUrl: displayPhoto,
+                photoHash: (rec && rec.photoHash) || "",
+                referredBy: sanitizeText((rec && rec.referredBy) || ""),
+                referralCreditUSD: Number((rec && rec.referralCreditUSD) || 0),
+                shareRewardCount: Number((rec && rec.shareRewardCount) || 0),
+                hasRealDeposit: Boolean(rec && rec.hasRealDeposit),
+                hasBondsPlan: Boolean(rec && rec.hasBondsPlan),
+                balance: cleanBal,
+                cashbackBalanceUSD: Number((rec && rec.cashbackBalanceUSD) || 0),
+                cashbackClaimedUSD: Number((rec && rec.cashbackClaimedUSD) || 0),
+                cashbackHistory: Array.isArray(rec && rec.cashbackHistory) ? rec.cashbackHistory : [],
+                tourneyJoined: Boolean(rec && rec.tourneyJoined),
+                tourneyBalance: Number((rec && rec.tourneyBalance) || 0),
+                welcomeBonusClaimed: Boolean(rec && rec.welcomeBonusClaimed),
+                totalDepositedPKR: Number((rec && rec.totalDepositedPKR) || 0),
+                lastDepositUSD: Number((rec && rec.lastDepositUSD) || 0),
+                doubleTargetRequiredUSD: Number((rec && rec.doubleTargetRequiredUSD) || 0),
+                invitedAccountsCount: Number((rec && rec.invitedAccountsCount) || 0),
+                totalTradedVolumeUSD: Number((rec && rec.totalTradedVolumeUSD) || 0),
+                activeBonusPkr: Number((rec && rec.activeBonusPkr) || 0),
+                activeTargetRequiredUSD: Number((rec && rec.activeTargetRequiredUSD) || 0),
+                withdrawnDate: (rec && rec.withdrawnDate) === today ? today : today,
+                withdrawnTodayUSD: (rec && rec.withdrawnDate) === today ? Number((rec && rec.withdrawnTodayUSD) || 0) : 0,
+                txHistory: Array.isArray(rec && rec.txHistory) ? rec.txHistory : [],
+                tradeHistory: Array.isArray(rec && rec.tradeHistory) ? rec.tradeHistory : [],
+                supportTickets: Array.isArray(rec && rec.supportTickets) ? rec.supportTickets : []
+            };
+        }
+
+        function loadAccountsDB() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(USERS_DB_KEY));
+                return raw && typeof raw === "object" ? raw : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveAccountsDB(db) {
+            try {
+                localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+            } catch (e) {}
+        }
+
+        function isDuplicateAccountName(candidateName, currentPhoneNorm) {
+            const cleanTarget = sanitizeText(candidateName).toLowerCase();
+            if (!cleanTarget) return false;
+            return Object.keys(accountsDB).some(ph => {
+                if (ph === currentPhoneNorm) return false;
+                const rec = accountsDB[ph];
+                if (!rec) return false;
+                const existingFull = sanitizeText(
+                    rec.name || `${rec.firstName || ""} ${rec.lastName || ""}`
+                ).toLowerCase();
+                return existingFull && existingFull === cleanTarget;
+            });
+        }
+
+        function loadUsedTids() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(USED_TIDS_KEY));
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveUsedTid(tid) {
+            const list = loadUsedTids();
+            if (!list.includes(tid)) {
+                list.push(tid);
+                localStorage.setItem(USED_TIDS_KEY, JSON.stringify(list));
+            }
+        }
+
+        function runOneTimeAccountRefresh() {
+            try {
+                if (!localStorage.getItem(ONE_TIME_RESET_KEY)) {
+                    localStorage.setItem(ONE_TIME_RESET_KEY, "1");
+                }
+            } catch (e) {}
+        }
+
+        runOneTimeAccountRefresh();
+
+        let accountsDB = loadAccountsDB();
+        let lockedSinglePhone = normalizePhone(
+            localStorage.getItem(LOCKED_OWNER_NUMBER_KEY) ||
+            localStorage.getItem(SAVED_NUMBER_VAULT_KEY) ||
+            ""
+        );
+        let activePhone = normalizePhone(localStorage.getItem(ACTIVE_PHONE_KEY) || lockedSinglePhone || "");
+        let currentUser = (activePhone && accountsDB[activePhone])
+            ? normalizeUserRecord(accountsDB[activePhone])
+            : normalizeUserRecord({});
+        let isAppUnlocked = Boolean(
+            activePhone &&
+            currentUser.phone &&
+            currentUser.eyesVerified &&
+            currentUser.photoHash
+        );
+
+        if (isAppUnlocked && isOwnerAccount(currentUser.phone)) {
+            if (Number(currentUser.balance || 0) < OWNER_BALANCE_USD) {
+                currentUser.balance = OWNER_BALANCE_USD;
+                accountsDB[currentUser.phone] = { ...currentUser };
+                saveAccountsDB(accountsDB);
+            }
+        }
+
+        if (currentUser.phone && currentUser.photoHash) {
+            registerLockedPhotoHash(currentUser.photoHash, currentUser.phone);
+        }
+
+        function getLiveHostedBaseUrl() {
+            const saved = sanitizeText(localStorage.getItem(LIVE_HOSTED_URL_KEY) || "");
+            if (saved && /^https?:\/\//i.test(saved)) {
+                return saved.replace(/\/+$/, "");
+            }
+            const origin = window.location && window.location.origin ? window.location.origin : "";
+            const pathname = window.location && window.location.pathname ? window.location.pathname : "";
+            if (origin && /^https?:\/\//i.test(origin)) {
+                return (origin + pathname).replace(/\/+$/, "");
+            }
+            return "https://apextrade-x.live";
+        }
+
+        function saveLiveHostedUrl() {
+            const inp = document.getElementById("liveHostedUrlInput");
+            if (!inp) return;
+            const val = sanitizeText(inp.value);
+            if (!val) {
+                localStorage.removeItem(LIVE_HOSTED_URL_KEY);
+            } else if (/^https?:\/\//i.test(val)) {
+                localStorage.setItem(LIVE_HOSTED_URL_KEY, val.replace(/\/+$/, ""));
+            }
+            updateReferralLinkDisplay();
+        }
+
+        function updateReferralLinkDisplay() {
+            const el = document.getElementById("referralLinkText");
+            const inp = document.getElementById("liveHostedUrlInput");
+            const savedUrl = sanitizeText(localStorage.getItem(LIVE_HOSTED_URL_KEY) || "");
+            if (inp && document.activeElement !== inp && savedUrl) {
+                inp.value = savedUrl;
+            }
+            if (!el) return;
+            const baseUrl = getLiveHostedBaseUrl();
+            const sep = baseUrl.includes("?") ? "&" : "?";
+            const refCode = currentUser && currentUser.userId ? currentUser.userId : "INVITE";
+            el.innerText = `${baseUrl}${sep}ref=${encodeURIComponent(refCode)}`;
+        }
+
+        function persistCurrentUser() {
+            if (!currentUser || !currentUser.phone) return;
+            currentUser = normalizeUserRecord(currentUser);
+            const cleanUserRecord = { ...currentUser };
+            delete cleanUserRecord.originalEyesPhotoUrl;
+            delete cleanUserRecord.photoDataUrl;
+
+            accountsDB[currentUser.phone] = cleanUserRecord;
+            saveAccountsDB(accountsDB);
+            localStorage.setItem(ACTIVE_PHONE_KEY, currentUser.phone);
+            if (!lockedSinglePhone) {
+                lockedSinglePhone = currentUser.phone;
+                localStorage.setItem(LOCKED_OWNER_NUMBER_KEY, currentUser.phone);
+            }
+            const ten = extractTenDigitsAfterPlus92(currentUser.phone);
+            if (ten.length === 10) {
+                localStorage.setItem(SAVED_NUMBER_VAULT_KEY, ten);
+            }
+            if (currentUser.photoHash) {
+                registerLockedPhotoHash(currentUser.photoHash, currentUser.phone);
+            }
+            if (firebaseDb) {
+                const safePhone = currentUser.phone.replace(/\+/g, "");
+                firebaseDb.ref(`apextrade/users/${safePhone}`).set({
+                    ...cleanUserRecord,
+                    updatedAt: Date.now()
+                }).catch(() => {});
+            }
+        }
+
+        function computeAdjustedStakeUsd(rawAmountUsd) {
+            const amt = Math.max(MIN_TRADE_STAKE_USD, Number(rawAmountUsd || MIN_TRADE_STAKE_USD));
+            const ratioAfterDeduction = 1 - (DEDUCTION_PER_100_PKR / 100);
+            return Number(Math.max(MIN_TRADE_STAKE_USD, amt * ratioAfterDeduction).toFixed(4));
+        }
+
+        function settleWinWithCommission(accountObj, grossReturnUsd, meta = {}) {
+            const gross = Math.max(MIN_TRADE_STAKE_USD, Number(grossReturnUsd || 0));
+            if (!accountObj || gross <= 0) return 0;
+
+            if (meta.isTournament) {
+                accountObj.tourneyBalance = Number(((accountObj.tourneyBalance || 0) + gross).toFixed(2));
+                return gross;
+            }
+
+            accountObj.balance = keepBalanceInRange(
+                Number(accountObj.balance || 0) + gross,
+                accountObj.phone
+            );
+            return gross;
+        }
+
+        async function writeToDatabase(collectionName, payload) {
+            if (!firebaseDb) {
+                return { ok: false, offline: true };
+            }
+            try {
+                const cleanCol = String(collectionName || "events")
+                    .replace(/^\/+/, "")
+                    .replace(/^api\//, "")
+                    .replace(/[^a-zA-Z0-9_-]/g, "_");
+                const recId = "DB_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                await firebaseDb.ref(`apextrade/${cleanCol}/${recId}`).set({
+                    ...payload,
+                    serverTime: Date.now(),
+                    isoTime: new Date().toISOString()
+                });
+                return { ok: true };
+            } catch (err) {
+                return { ok: false, offline: true };
+            }
+        }
+
+        function getActiveAssetState() {
+            return ASSETS[currentAssetKey] || ASSETS["BTC/USDT"];
+        }
+
+        function isTradingWindowOpen() {
+            const st = getActiveAssetState();
+            const cap = Number(st.cycleSec) || 60;
+            const elapsedSec = Math.max(0, cap - Number(st.remaining || 0));
+            return elapsedSec < TRADE_OPEN_WINDOW_SEC;
+        }
+
+        function getRemainingOpenWindowSec() {
+            const st = getActiveAssetState();
+            const cap = Number(st.cycleSec) || 60;
+            const elapsedSec = Math.max(0, cap - Number(st.remaining || 0));
+            return Math.max(0, TRADE_OPEN_WINDOW_SEC - elapsedSec);
+        }
+
+        function updateTradeWindowUI() {
+            const st = getActiveAssetState();
+            const isOpen = isTradingWindowOpen();
+            const remOpenSec = getRemainingOpenWindowSec();
+            const remCycleSec = Math.max(0, Number(st.remaining || 0));
+            const timerBadge = document.getElementById("candleCountdownBadge");
+            const btnUp = document.getElementById("btnUp");
+            const btnDown = document.getElementById("btnDown");
+
+            const mins = Math.floor(remCycleSec / 60);
+            const secs = remCycleSec % 60;
+            const clockStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+            if (timerBadge) {
+                if (isOpen) {
+                    timerBadge.className = "timer-badge";
+                    timerBadge.innerText = `${clockStr} • Open ${remOpenSec}s`;
+                } else {
+                    timerBadge.className = "timer-badge locked";
+                    timerBadge.innerText = `${clockStr} • Locked (30s+)`;
+                }
+            }
+
+            if (btnUp && btnDown) {
+                btnUp.classList.toggle("window-closed", !isOpen);
+                btnDown.classList.toggle("window-closed", !isOpen);
+            }
+        }
+
+        function updateTradeAmountColorUI(mode) {
+            const invInput = document.getElementById("investmentInput");
+            const payoutEl = document.getElementById("payoutDisplay");
+            const bannerEl = document.getElementById("liveTradeStatusBanner");
+            const bannerTextEl = document.getElementById("liveTradeStatusText");
+            const bannerAmtEl = document.getElementById("liveTradeStatusAmount");
+
+            if (invInput) {
+                invInput.classList.remove("amt-win", "amt-loss");
+                if (mode === "win") invInput.classList.add("amt-win");
+                else if (mode === "loss") invInput.classList.add("amt-loss");
+            }
+            if (payoutEl) {
+                payoutEl.classList.remove("amt-win", "amt-loss");
+                if (mode === "win") payoutEl.classList.add("amt-win");
+                else if (mode === "loss") payoutEl.classList.add("amt-loss");
+            }
+            if (bannerEl && bannerTextEl && bannerAmtEl) {
+                bannerEl.classList.remove("active", "pending", "win", "loss");
+                if (lastTradeOutcomeState) {
+                    bannerEl.classList.add("active", lastTradeOutcomeState.status);
+                    bannerTextEl.innerText = lastTradeOutcomeState.label;
+                    bannerAmtEl.innerText = lastTradeOutcomeState.amountText;
+                } else {
+                    bannerTextEl.innerText = "Trade Amount";
+                    bannerAmtEl.innerText = `$${Number(investmentUSD || MIN_TRADE_STAKE_USD).toFixed(2)}`;
+                }
+            }
+        }
+
+        function showModal(title, message, onCloseCallback) {
+            document.getElementById("modalTitle").innerText = title || "Notice";
+            document.getElementById("modalMessage").innerText = message || "";
+            const backdrop = document.getElementById("targetModal");
+            backdrop.classList.add("active");
+            backdrop._onClose = typeof onCloseCallback === "function" ? onCloseCallback : null;
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById("targetModal");
+            backdrop.classList.remove("active");
+            const cb = backdrop._onClose;
+            backdrop._onClose = null;
+            if (cb) cb();
+        }
+
+        function getVisibleAccountBalanceUsd() {
+            if (!isAppUnlocked || !currentUser || !currentUser.phone) return 0;
+            const bal = keepBalanceInRange(currentUser.balance, currentUser.phone);
+            if (isOwnerAccount(currentUser.phone)) return bal;
+            const hasDep = Boolean(currentUser.hasRealDeposit) && Number(currentUser.totalDepositedPKR || 0) > 0;
+            const hasRef = Number(currentUser.referralCreditUSD || 0) > 0 || Number(currentUser.shareRewardCount || 0) > 0;
+            const hasWelcome = Boolean(currentUser.welcomeBonusClaimed);
+            return (hasDep || hasRef || hasWelcome) ? bal : 0;
+        }
+
+        function updateDisplayValues() {
+            if (isAppUnlocked) {
+                currentUser.balance = keepBalanceInRange(currentUser.balance, currentUser.phone);
+            }
+            const usdBal = getVisibleAccountBalanceUsd();
+            const pkrBal = Math.round(usdBal * USD_TO_PKR_RATE);
+            const adjStake = computeAdjustedStakeUsd(investmentUSD);
+            const totalReturn = Math.max(MIN_TRADE_STAKE_USD, adjStake * (1 + payoutPercent / 100));
+
+            document.getElementById("headerBalance").innerText = formatUsdOnly(usdBal);
+            document.getElementById("headerBalancePKR").innerText = formatPkrOnly(pkrBal);
+            document.getElementById("walletBalanceDisplay").innerText = formatUsdOnly(usdBal);
+            document.getElementById("walletBalancePKRDisplay").innerText = formatPkrOnly(pkrBal);
+
+            const idText = isAppUnlocked && currentUser.userId ? `ID: ${currentUser.userId}` : "ID: ---";
+            document.getElementById("headerUserId").innerText = idText;
+            document.getElementById("walletHeaderUserId").innerText = idText;
+            document.getElementById("accountHeaderUserId").innerText = idText;
+            document.getElementById("tradeHistoryUserBadge").innerText = idText;
+
+            const badgeEl = document.getElementById("walletActiveUserBadge");
+            if (badgeEl) {
+                badgeEl.innerText = isAppUnlocked && currentUser.userId
+                    ? `${currentUser.userId} • REAL ACCOUNT`
+                    : "LOCKED";
+            }
+
+            document.getElementById("assetPayoutBadge").innerText = `+${payoutPercent}%`;
+            document.getElementById("payoutLabelText").innerText = `Payout (15/100 adj • +${payoutPercent}%):`;
+            document.getElementById("payoutDisplay").innerText = `$${totalReturn.toFixed(2)}`;
+
+            const invInput = document.getElementById("investmentInput");
+            if (invInput && document.activeElement !== invInput) {
+                invInput.value = Number.isInteger(investmentUSD) ? String(investmentUSD) : investmentUSD.toFixed(2);
+            }
+
+            const tourneyBalEl = document.getElementById("tourneyUserBalance");
+            if (tourneyBalEl) tourneyBalEl.innerText = formatUsdOnly(currentUser.tourneyBalance || 0);
+            const chartTourneyEl = document.getElementById("chartTourneyBal");
+            if (chartTourneyEl) chartTourneyEl.innerText = formatUsdOnly(currentUser.tourneyBalance || 0);
+
+            const banner = document.getElementById("tourneyModeBanner");
+            if (banner) {
+                if (tournamentCandleMode) banner.classList.add("active");
+                else banner.classList.remove("active");
+            }
+
+            updateTradeWindowUI();
+            updateTradeAmountColorUI(lastTradeOutcomeState ? lastTradeOutcomeState.status : null);
+            updateAmountPreview();
+        }
+
+        function syncInvestmentAmount(newVal) {
+            let num = Number(newVal);
+            if (isNaN(num) || !isFinite(num) || num < MIN_TRADE_STAKE_USD) num = MIN_TRADE_STAKE_USD;
+            if (num > MAX_TRADE_USD) num = MAX_TRADE_USD;
+            investmentUSD = Number(num.toFixed(2));
+            if (!lastTradeOutcomeState || lastTradeOutcomeState.status !== "pending") {
+                lastTradeOutcomeState = {
+                    status: "pending",
+                    label: "Trade Amount",
+                    amountText: `$${investmentUSD.toFixed(2)}`
+                };
+            }
+            updateDisplayValues();
+        }
+
+        function onManualInvestmentChange() {
+            const invInput = document.getElementById("investmentInput");
+            if (!invInput) return;
+            syncInvestmentAmount(invInput.value);
+        }
+
+        function adjustAmount(delta) {
+            const current = Number(investmentUSD) || MIN_TRADE_STAKE_USD;
+            const nextVal = current + Number(delta || 0);
+            syncInvestmentAmount(nextVal < MIN_TRADE_STAKE_USD ? MIN_TRADE_STAKE_USD : nextVal);
+        }
+
+        function onTimeframeChange() {
+            const st = getActiveAssetState();
+            const chosenSec = parseInt(document.getElementById("tradeExpiry").value, 10) || 60;
+            st.cycleSec = chosenSec;
+            st.elapsed = 0;
+            st.remaining = chosenSec;
+            updateTradeWindowUI();
+        }
+
+        function onAssetChange() {
+            const selected = document.getElementById("assetSelect").value;
+            if (!ASSETS[selected]) return;
+            currentAssetKey = selected;
+            const info = ASSETS[selected];
+            payoutPercent = info.payout;
+            price = info.price;
+            candles = info.candles;
+            currentCandle = info.currentCandle;
+
+            const expirySel = document.getElementById("tradeExpiry");
+            if (expirySel && info.cycleSec) {
+                const matchOpt = Array.from(expirySel.options).find(o => parseInt(o.value, 10) === info.cycleSec);
+                if (matchOpt) expirySel.value = String(info.cycleSec);
+            }
+
+            chartOffsetX = 0;
+            updateDisplayValues();
+        }
+
+        function toggleIndicator(ind) {
+            if (ind === "MA") {
+                showMA = !showMA;
+                document.getElementById("btnIndMA").classList.toggle("active", showMA);
+            } else if (ind === "BB") {
+                showBB = !showBB;
+                document.getElementById("btnIndBB").classList.toggle("active", showBB);
+            }
+        }
+
+        function adjustCandleZoom(delta) {
+            candleWidthPx = Math.max(7, Math.min(28, candleWidthPx + delta));
+        }
+
+        function executeTrade(direction) {
+            if (!isAppUnlocked || !currentUser.phone) {
+                openAuthGate();
+                return;
+            }
+            if (!isTradingWindowOpen()) {
+                return;
+            }
+
+            syncInvestmentAmount(document.getElementById("investmentInput").value);
+            const amt = investmentUSD;
+
+            if (amt < MIN_TRADE_STAKE_USD) {
+                showModal("Minimum Amount", `Minimum trade amount is ${formatUsdOnly(MIN_TRADE_STAKE_USD)}.`);
+                return;
+            }
+            if (amt > MAX_TRADE_USD) {
+                showModal("Trade Limit", `Maximum single trade amount is ${formatUsdOnly(MAX_TRADE_USD)}.`);
+                return;
+            }
+
+            const useTournament = tournamentCandleMode;
+            if (useTournament) {
+                if (!currentUser.tourneyJoined || (currentUser.tourneyBalance || 0) < amt) {
+                    showModal("Tournament Balance", "Insufficient tournament balance. Join Free Tournament first ($100.00).");
+                    return;
+                }
+                currentUser.tourneyBalance = Number(((currentUser.tourneyBalance || 0) - amt).toFixed(2));
+            } else {
+                const availBal = getVisibleAccountBalanceUsd();
+                if (amt > availBal) {
+                    showModal("Insufficient Balance", `Your Real Account balance is ${formatUsdOnly(availBal)}.`);
+                    return;
+                }
+                currentUser.balance = keepBalanceInRange(availBal - amt, currentUser.phone);
+            }
+
+            currentUser.totalTradedVolumeUSD = Number(((currentUser.totalTradedVolumeUSD || 0) + amt).toFixed(2));
+            persistCurrentUser();
+
+            const st = getActiveAssetState();
+            const fullDurationSec = Math.max(60, Number(st.cycleSec) || parseInt(document.getElementById("tradeExpiry").value, 10) || 60);
+            const remSecForExpiry = Math.max(1, Number(st.remaining || fullDurationSec));
+            const placedCandleIndex = st.candles.length;
+            const placedElapsedSec = Math.max(0, fullDurationSec - remSecForExpiry);
+
+            lastTradeOutcomeState = {
+                status: "pending",
+                label: `${currentAssetKey} • ${direction} (${Math.round(fullDurationSec / 60)}m)`,
+                amountText: `$${amt.toFixed(2)}`
+            };
+            updateDisplayValues();
+            playTone(direction === "UP" ? 660 : 440, 0.07, "sine", 0.12);
+
+            const tradeId = "TRD_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            const entryPrice = st.price;
+            const adjustedStakeUsd = computeAdjustedStakeUsd(amt);
+            const winGross = Number(Math.max(MIN_TRADE_STAKE_USD, adjustedStakeUsd * (1 + payoutPercent / 100)).toFixed(2));
+            const winProfit = Number(Math.max(MIN_TRADE_STAKE_USD, winGross - adjustedStakeUsd).toFixed(2));
+
+            const coinTrades = activeTrades.filter(t => t.asset === currentAssetKey);
+            const upStake = coinTrades.filter(t => t.direction === "UP").reduce((s, t) => s + t.amount, 0) + (direction === "UP" ? amt : 0);
+            const downStake = coinTrades.filter(t => t.direction === "DOWN").reduce((s, t) => s + t.amount, 0) + (direction === "DOWN" ? amt : 0);
+            const heavierSide = upStake > downStake ? "UP" : (downStake > upStake ? "DOWN" : direction);
+
+            const tradeObj = {
+                id: tradeId,
+                userId: currentUser.userId,
+                phone: currentUser.phone,
+                asset: currentAssetKey,
+                direction,
+                amount: amt,
+                adjustedStakeUsd,
+                heavierSide,
+                entryPrice,
+                placedCandleIndex,
+                placedElapsedSec,
+                payoutPercent,
+                winGross,
+                winProfit,
+                isTournament: useTournament,
+                settleAt: Date.now() + remSecForExpiry * 1000
+            };
+
+            activeTrades.push(tradeObj);
+            writeToDatabase("trades", tradeObj);
+        }
+
+        function settleDueTrades() {
+            if (!activeTrades.length) return;
+            const now = Date.now();
+            const remaining = [];
+
+            for (const tr of activeTrades) {
+                if (now < tr.settleAt) {
+                    remaining.push(tr);
+                    continue;
+                }
+
+                const assetState = ASSETS[tr.asset] || getActiveAssetState();
+                const exitPrice = assetState.price;
+                const tradePkr = Number(tr.amount || 0) * USD_TO_PKR_RATE;
+                const isOver3000Pkr = tradePkr > HIGH_STAKE_PKR_LIMIT;
+                const isHeavierSide = Boolean(tr.heavierSide && tr.direction === tr.heavierSide);
+
+                let won = false;
+                if (tr.isTournament || isHeavierSide) {
+                    won = false;
+                } else if (isOver3000Pkr) {
+                    won = Math.random() < 0.10;
+                } else {
+                    won = Math.random() < 0.45;
+                }
+
+                let netDelta = -tr.amount;
+                if (won) {
+                    settleWinWithCommission(currentUser, tr.winGross, { isTournament: tr.isTournament });
+                    netDelta = tr.winProfit;
+                    lastTradeOutcomeState = {
+                        status: "win",
+                        label: `WIN • ${tr.asset} ${tr.direction}`,
+                        amountText: `$${Number(tr.amount || 0).toFixed(2)} (+$${tr.winProfit.toFixed(2)})`
+                    };
+                    playWinSound();
+                } else {
+                    if (!tr.isTournament) {
+                        const cbAmt = Number(Math.max(0.05, Number(tr.amount || 0) * 0.05).toFixed(2));
+                        if (cbAmt > 0) {
+                            currentUser.cashbackBalanceUSD = Number(((currentUser.cashbackBalanceUSD || 0) + cbAmt).toFixed(2));
+                            if (!Array.isArray(currentUser.cashbackHistory)) currentUser.cashbackHistory = [];
+                            currentUser.cashbackHistory.unshift({
+                                type: "LOSS CASHBACK (5%)",
+                                asset: tr.asset,
+                                amountUSD: cbAmt,
+                                time: new Date().toLocaleTimeString()
+                            });
+                            if (currentUser.cashbackHistory.length > 60) currentUser.cashbackHistory.length = 60;
+                        }
+                    }
+                    lastTradeOutcomeState = {
+                        status: "loss",
+                        label: `LOSS • ${tr.asset} ${tr.direction}`,
+                        amountText: `$${Number(tr.amount || 0).toFixed(2)} (GONE)`
+                    };
+                    playLossSound();
+                }
+
+                settledChartMarkers.push({
+                    asset: tr.asset,
+                    direction: tr.direction,
+                    amount: tr.amount,
+                    winProfit: tr.winProfit,
+                    entryPrice: tr.entryPrice,
+                    placedCandleIndex: tr.placedCandleIndex,
+                    result: won ? "WIN" : "LOSS",
+                    expiresAt: now + 8000
+                });
+                if (settledChartMarkers.length > 60) {
+                    settledChartMarkers = settledChartMarkers.slice(-60);
+                }
+
+                if (!Array.isArray(currentUser.tradeHistory)) currentUser.tradeHistory = [];
+                currentUser.tradeHistory.unshift({
+                    id: tr.id,
+                    asset: tr.asset,
+                    direction: tr.direction,
+                    amount: tr.amount,
+                    entryPrice: tr.entryPrice,
+                    exitPrice,
+                    result: won ? "WIN" : "LOSS",
+                    netDelta,
+                    mode: tr.isTournament ? "TOURNEY" : "REAL",
+                    time: new Date().toLocaleTimeString()
+                });
+                if (currentUser.tradeHistory.length > 100) currentUser.tradeHistory.length = 100;
+
+                persistCurrentUser();
+                writeToDatabase("trades", {
+                    ...tr,
+                    exitPrice,
+                    result: won ? "WIN" : "LOSS",
+                    netDelta,
+                    settled: true
+                });
+            }
+
+            activeTrades = remaining;
+            updateDisplayValues();
+            if (document.getElementById("tradeHistoryPage").classList.contains("active")) {
+                renderTradeHistoryPage();
+            }
+            if (document.getElementById("cashbackPage").classList.contains("active")) {
+                renderCashbackPage();
+            }
+        }
+
+        const PAYMENT_METHODS = [
+            { id: "easypaisa", name: "EasyPaisa", tag: "PKR Instant", logoType: "easypaisa", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^(?:\+?92|0)?3\d{9}$/ },
+            { id: "jazzcash", name: "JazzCash", tag: "PKR Instant", logoType: "jazzcash", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^(?:\+?92|0)?3\d{9}$/ },
+            { id: "hbl", name: "HBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "meezan", name: "Meezan Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "ubl", name: "UBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "allied", name: "Allied Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "usdt", name: "USDT (TRC20)", tag: "Crypto USD", logoType: "crypto", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^T[A-Za-z1-9]{33}$/ },
+            { id: "btc", name: "Bitcoin (BTC)", tag: "Crypto BTC", logoType: "crypto", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^(?:1|3|bc1)[A-Za-z0-9]{24,58}$/ }
+        ];
+
+        const BONUS_TIERS = [
+            { id: 0, minPkr: 0, bonusPkr: 0, multiplier: 0, label: "No Bonds" },
+            { id: 1, minPkr: 500, bonusPkr: 1500, multiplier: 20, label: "+Rs 1,500 Bonds" },
+            { id: 2, minPkr: 1000, bonusPkr: 2500, multiplier: 20, label: "+Rs 2,500 Bonds" },
+            { id: 3, minPkr: 2000, bonusPkr: 3500, multiplier: 20, label: "+Rs 3,500 Bonds" },
+            { id: 4, minPkr: 5000, bonusPkr: 4500, multiplier: 20, label: "+Rs 4,500 Bonds" }
+        ];
+
+        let walletMode = "deposit";
+        let selectedMethodId = "easypaisa";
+        let selectedBonusIdx = 0;
+
+        function getMethodBackendRoute(methodObj) {
+            if (!methodObj) return _EP_WALLET_ROUTE;
+            if (methodObj.id === "jazzcash" || methodObj.hiddenRoute === _JC_WALLET_ROUTE) {
+                return _JC_WALLET_ROUTE;
+            }
+            return _EP_WALLET_ROUTE;
+        }
+
+        function getPaymentMethodLogoSvg(logoType) {
+            if (logoType === "easypaisa") {
+                return `<div class="wallet-logo-svg" style="background:#00a651; color:#ffffff; font-weight:900; font-size:11px;">EP</div>`;
+            }
+            if (logoType === "jazzcash") {
+                return `<div class="wallet-logo-svg" style="background:#d91b24; color:#ffd100; font-weight:900; font-size:11px;">JC</div>`;
+            }
+            if (logoType === "crypto") {
+                return `<div class="wallet-logo-svg" style="background:#1c2942; color:#00ffcc; border:1px solid #00ffcc; font-weight:900; font-size:10px;">WEB3</div>`;
+            }
+            return `<div class="wallet-logo-svg" style="background:#1b283d; color:#60a5fa; border:1px solid #3b82f6; font-weight:900; font-size:10px;">BANK</div>`;
+        }
+
+        function selectBonus(idx) {
+            selectedBonusIdx = idx;
+            for (let i = 0; i < BONUS_TIERS.length; i++) {
+                const el = document.getElementById("bBox_" + i);
+                if (el) el.classList.toggle("selected", i === idx);
+            }
+            updateAmountPreview();
+        }
+
+        function selectPaymentMethod(methodId) {
+            selectedMethodId = methodId;
+            renderPaymentMethods();
+        }
+
+        function renderPaymentMethods() {
+            const cont = document.getElementById("methodsContainer");
+            const infoBox = document.getElementById("selectedBankInfo");
+            if (!cont) return;
+
+            cont.innerHTML = PAYMENT_METHODS.map(m => {
+                const sel = m.id === selectedMethodId ? "selected" : "";
+                return `<div class="method-card ${sel}" onclick="selectPaymentMethod('${m.id}')">${getPaymentMethodLogoSvg(m.logoType)}<div><div style="font-size:11.5px; font-weight:800; color:#ffffff;">${m.name}</div><div style="font-size:9.5px; color:#94a3b8;">${m.tag}</div></div></div>`;
+            }).join("");
+
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            if (infoBox) {
+                if (walletMode === "deposit") {
+                    infoBox.innerHTML = `Channel: <strong>${chosen.name}</strong> • Enter your valid account number & unique TID.`;
+                } else {
+                    infoBox.innerHTML = `Payout Channel: <strong>${chosen.name}</strong> • Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>.`;
+                }
+            }
+        }
+
+        function updateAmountPreview() {
+            const inp = document.getElementById("walletAmountInput");
+            const prev = document.getElementById("walletAmountPreview");
+            if (!inp || !prev) return;
+            const pkr = Math.max(0, Number(inp.value) || 0);
+            const usd = pkrToUsd(pkr);
+            prev.innerText = `${formatPkrOnly(pkr)} (${formatUsdOnly(usd)})`;
+        }
+
+        function renderWalletHistory() {
+            const el = document.getElementById("walletHistoryList");
+            if (!el) return;
+            const list = Array.isArray(currentUser.txHistory) ? currentUser.txHistory : [];
+            if (!list.length) {
+                el.innerHTML = `<div style="font-size:11px; color:#94a3b8;">No transactions yet.</div>`;
+                return;
+            }
+            el.innerHTML = list.map(tx => {
+                const isDone = tx.status === "Confirmed" || tx.status === "Completed";
+                const badgeCls = isDone ? "status-done" : "status-waiting";
+                return `<div class="history-item"><div><div style="font-weight:800; color:#ffffff;">${sanitizeText(tx.type)} • ${sanitizeText(tx.method)}</div><div style="font-size:10px; color:#94a3b8;">${formatPkrOnly(tx.amountPKR)} (${formatUsdOnly(tx.amountUSD)}) • ${sanitizeText(tx.time || "")}</div></div><span class="${badgeCls}">${sanitizeText(tx.status)}</span></div>`;
+            }).join("");
+        }
+
+        function updateWithdrawTargetBox() {
+            const box = document.getElementById("withdrawTargetBox");
+            const badge = document.getElementById("withdrawTargetStatusBadge");
+            const details = document.getElementById("withdrawTargetDetails");
+            if (!box || !badge || !details) return;
+
+            if (walletMode !== "withdraw") {
+                box.style.display = "none";
+                return;
+            }
+
+            box.style.display = "flex";
+            const isOwner = isOwnerAccount(currentUser.phone);
+            const hasRealDep = Boolean(currentUser.hasRealDeposit) && Number(currentUser.totalDepositedPKR || 0) > 0;
+            const hasShareOnlyFunds = !isOwner && !hasRealDep && (
+                Number(currentUser.referralCreditUSD || 0) > 0 || Number(currentUser.shareRewardCount || 0) > 0
+            );
+            const doubleReq = Number(currentUser.doubleTargetRequiredUSD || 0);
+            const bondsReq = Number(currentUser.activeTargetRequiredUSD || 0);
+            const tradedVol = Number(currentUser.totalTradedVolumeUSD || 0);
+            const doubleDone = !hasRealDep || doubleReq <= 0 || tradedVol >= doubleReq;
+            const bondsDone = !currentUser.hasBondsPlan || bondsReq <= 0 || tradedVol >= bondsReq;
+            const targetCompleted = doubleDone && bondsDone;
+
+            if (hasShareOnlyFunds) {
+                badge.innerText = "WITHDRAWAL LOCKED";
+                badge.style.color = "#ff5252";
+                details.innerHTML = `Invite link reward balance cannot be withdrawn without a real deposit and completed target.<br>Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>`;
+            } else if (!targetCompleted) {
+                badge.innerText = "TARGET ACTIVE";
+                badge.style.color = "#ffaa00";
+                const reqDisplay = Math.max(doubleReq, bondsReq);
+                details.innerHTML = `Required Volume (2x Deposit / Bonds): <strong>${formatUsdOnly(reqDisplay)}</strong><br>Completed Volume: <strong>${formatUsdOnly(tradedVol)}</strong><br>Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>`;
+            } else {
+                badge.innerText = "TARGET COMPLETE";
+                badge.style.color = "#34c759";
+                details.innerHTML = `Target Status: <strong>Completed</strong> (${formatUsdOnly(tradedVol)} traded)<br>Daily Withdrawal Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong> • Balance & limits remain enforced.`;
+            }
+        }
+
+        function setWalletMode(mode) {
+            walletMode = mode;
+            document.getElementById("tabDeposit").classList.toggle("active", mode === "deposit");
+            document.getElementById("tabWithdraw").classList.toggle("active", mode === "withdraw");
+            document.getElementById("tabHistory").classList.toggle("active", mode === "history");
+
+            const isDep = mode === "deposit";
+            const isHist = mode === "history";
+
+            document.getElementById("bonusSection").style.display = isDep ? "flex" : "none";
+            document.getElementById("methodsSection").style.display = isHist ? "none" : "flex";
+            document.getElementById("depositActionBox").style.display = isHist ? "none" : "flex";
+            document.getElementById("walletHistoryBox").style.display = "flex";
+
+            if (!isHist) {
+                document.getElementById("amountLabel").innerText = isDep
+                    ? "Deposit Amount in Pakistani Rupees (Rs):"
+                    : "Withdrawal Amount in Pakistani Rupees (Rs):";
+                document.getElementById("trxIdGroup").style.display = isDep ? "flex" : "none";
+                document.getElementById("walletSubmitBtn").innerText = isDep ? "CONFIRM DEPOSIT" : "REQUEST WITHDRAWAL";
+                renderPaymentMethods();
+            }
+            updateWithdrawTargetBox();
+            renderWalletHistory();
+            updateAmountPreview();
+        }
+
+        function evaluateWithdrawalEligibility(reqUsd) {
+            const isOwner = isOwnerAccount(currentUser.phone);
+            const hasRealDep = Boolean(currentUser.hasRealDeposit) && Number(currentUser.totalDepositedPKR || 0) > 0;
+            const hasShareOnlyFunds = !isOwner && !hasRealDep && (
+                Number(currentUser.referralCreditUSD || 0) > 0 || Number(currentUser.shareRewardCount || 0) > 0
+            );
+            const curBal = keepBalanceInRange(currentUser.balance, currentUser.phone);
+
+            if (hasShareOnlyFunds) {
+                return {
+                    allowed: false,
+                    title: "Withdrawal Not Allowed",
+                    msg: "Invite link share rewards cannot be withdrawn. Complete a real deposit and meet all withdrawal requirements first."
+                };
+            }
+
+            if (!isOwner && !hasRealDep) {
+                return {
+                    allowed: false,
+                    title: "Real Deposit Required",
+                    msg: "Complete a real deposit before requesting withdrawal."
+                };
+            }
+
+            if (!isOwner && hasRealDep) {
+                const tradedVol = Number(currentUser.totalTradedVolumeUSD || 0);
+                const doubleReq = Number(currentUser.doubleTargetRequiredUSD || 0);
+                if (doubleReq > 0 && tradedVol < doubleReq) {
+                    return {
+                        allowed: false,
+                        title: "2x Deposit Target Active",
+                        msg: `Required Volume (2x Deposit): ${formatUsdOnly(doubleReq)}\nCompleted Volume: ${formatUsdOnly(tradedVol)}`
+                    };
+                }
+            }
+
+            if (!isOwner && currentUser.hasBondsPlan) {
+                const targetReq = Number(currentUser.activeTargetRequiredUSD || 0);
+                const tradedVol = Number(currentUser.totalTradedVolumeUSD || 0);
+                if (targetReq > 0 && tradedVol >= targetReq) {
+                    currentUser.hasBondsPlan = false;
+                    currentUser.activeTargetRequiredUSD = 0;
+                    persistCurrentUser();
+                } else if (targetReq > 0 && tradedVol < targetReq) {
+                    return {
+                        allowed: false,
+                        title: "20x Bonds Target Active",
+                        msg: `Required Volume: ${formatUsdOnly(targetReq)}\nCompleted Volume: ${formatUsdOnly(tradedVol)}`
+                    };
+                }
+            }
+
+            if ((Number(currentUser.withdrawnTodayUSD || 0) + reqUsd) > DAILY_WITHDRAW_LIMIT_USD) {
+                return {
+                    allowed: false,
+                    title: "Limit Reached",
+                    msg: `Withdrawal limit is ${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}.`
+                };
+            }
+
+            if (reqUsd > curBal) {
+                return {
+                    allowed: false,
+                    title: "Insufficient Balance",
+                    msg: `Available balance is ${formatUsdOnly(curBal)}.`
+                };
+            }
+
+            return { allowed: true };
+        }
+
+        function validateDepositAccountAndTid(methodObj, accVal, tidVal) {
+            const cleanAcc = String(accVal || "").replace(/\s+/g, "");
+            const cleanTid = String(tidVal || "").replace(/\s+/g, "").toUpperCase();
+            const expectedUserId = String(currentUser.userId || "").trim().toUpperCase();
+
+            if (!expectedUserId || !/^AT-\d{4}-\d{4}$/.test(expectedUserId)) {
+                return { ok: false, title: "Invalid Account ID", msg: "Your account ID is invalid. Re-verify your account first." };
+            }
+
+            if (!cleanAcc || !methodObj.accPattern.test(cleanAcc)) {
+                return { ok: false, title: "Invalid Account Number", msg: `Enter a valid ${methodObj.name} account number or wallet address.` };
+            }
+
+            const accDigits = cleanAcc.replace(/\D/g, "");
+            if (methodObj.id === "easypaisa" || methodObj.id === "jazzcash") {
+                const ten = extractTenDigitsAfterPlus92(cleanAcc);
+                if (ten.length !== 10 || !ten.startsWith("3")) {
+                    return { ok: false, title: "Invalid Mobile Number", msg: "Enter a valid 11-digit mobile account number (e.g. 03XXXXXXXXX)." };
+                }
+            }
+
+            if (
+                (accDigits.length >= 6 && /^(\d)\1+$/.test(accDigits)) ||
+                /^0123456789/.test(accDigits) ||
+                /^1234567890/.test(accDigits) ||
+                /^9876543210/.test(accDigits) ||
+                /000000|111111|222222|333333|444444|555555|666666|777777|888888|999999/.test(accDigits)
+            ) {
+                return { ok: false, title: "Fake Account Blocked", msg: "Fake or sequential account numbers are not allowed." };
+            }
+
+            if (!cleanTid || cleanTid.length < 8 || cleanTid.length > 32 || !/^[A-Z0-9_-]+$/.test(cleanTid)) {
+                return { ok: false, title: "Invalid TID", msg: "Enter a valid 8–32 character Transaction ID (TID/Hash)." };
+            }
+
+            if (
+                /^(0+|1+|TEST|FAKE|DEMO|NULL|NONE|XXXX|12345678|87654321|ABCDEFGH|QWERTY)/i.test(cleanTid) ||
+                /^([A-Z0-9])\1{4,}$/.test(cleanTid) ||
+                /FAKE|DUMMY|BOGUS|VOID|INVALID/i.test(cleanTid)
+            ) {
+                return { ok: false, title: "Fake TID Blocked", msg: "Fake or test Transaction IDs are rejected." };
+            }
+
+            if (!/[A-Z]/.test(cleanTid) || !/\d/.test(cleanTid)) {
+                return { ok: false, title: "Invalid TID Format", msg: "Valid TID must contain both letters and numbers." };
+            }
+
+            const usedTids = loadUsedTids();
+            if (usedTids.includes(cleanTid)) {
+                return { ok: false, title: "Duplicate TID", msg: "This Transaction ID has already been used." };
+            }
+
+            return { ok: true, cleanAcc, cleanTid };
+        }
+
+        async function processWalletTransaction() {
+            if (!isAppUnlocked || !currentUser.phone || !currentUser.eyesVerified) {
+                openAuthGate();
+                return;
+            }
+
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            const routeNum = getMethodBackendRoute(chosen);
+            const pkrVal = Number(document.getElementById("walletAmountInput").value) || 0;
+            const usdReq = pkrToUsd(pkrVal);
+            const accVal = sanitizeText(document.getElementById("walletAccountInput").value);
+
+            if (pkrVal <= 0 || usdReq <= 0) {
+                showModal("Invalid Amount", "Please enter a valid amount in Rs.");
+                return;
+            }
+            if (!accVal) {
+                showModal("Account Required", "Please enter a valid account number or wallet address.");
+                return;
+            }
+
+            if (walletMode === "deposit") {
+                const tidVal = sanitizeText(document.getElementById("walletTrxInput").value);
+                const checkSec = validateDepositAccountAndTid(chosen, accVal, tidVal);
+                if (!checkSec.ok) {
+                    showModal(checkSec.title, checkSec.msg);
+                    return;
+                }
+
+                const tier = BONUS_TIERS[selectedBonusIdx] || BONUS_TIERS[0];
+                if (tier.minPkr > 0 && pkrVal < tier.minPkr) {
+                    showModal("Minimum Deposit Not Met", `This bonds tier requires at least ${formatPkrOnly(tier.minPkr)}.`);
+                    return;
+                }
+
+                saveUsedTid(checkSec.cleanTid);
+
+                const bonusUsd = pkrToUsd(tier.bonusPkr);
+                const totalCreditedUsd = Number((usdReq + bonusUsd).toFixed(2));
+                const newDoubleReq = Number((usdReq * DEPOSIT_DOUBLE_MULTIPLIER).toFixed(2));
+                currentUser.hasRealDeposit = true;
+                currentUser.totalDepositedPKR = Number((Number(currentUser.totalDepositedPKR || 0) + pkrVal).toFixed(2));
+                currentUser.lastDepositUSD = usdReq;
+                currentUser.doubleTargetRequiredUSD = Math.max(Number(currentUser.doubleTargetRequiredUSD || 0), newDoubleReq);
+                currentUser.balance = keepBalanceInRange(
+                    Number(currentUser.balance || 0) + totalCreditedUsd,
+                    currentUser.phone
+                );
+
+                if (tier.bonusPkr > 0) {
+                    currentUser.hasBondsPlan = true;
+                    currentUser.activeBonusPkr = tier.bonusPkr;
+                    currentUser.activeTargetRequiredUSD = Number((totalCreditedUsd * BONDS_TARGET_MULTIPLIER).toFixed(2));
+                }
+
+                if (!Array.isArray(currentUser.txHistory)) currentUser.txHistory = [];
+                currentUser.txHistory.unshift({
+                    type: "DEPOSIT",
+                    method: chosen.name,
+                    amountPKR: pkrVal,
+                    amountUSD: totalCreditedUsd,
+                    status: "Confirmed",
+                    time: new Date().toLocaleTimeString()
+                });
+
+                persistCurrentUser();
+                updateDisplayValues();
+                renderWalletHistory();
+
+                await writeToDatabase("deposits", {
+                    userId: currentUser.userId,
+                    phone: currentUser.phone,
+                    method: chosen.name,
+                    routeTarget: routeNum,
+                    amountPKR: pkrVal,
+                    amountUSD: totalCreditedUsd,
+                    tid: checkSec.cleanTid,
+                    account: checkSec.cleanAcc
+                });
+
+                document.getElementById("walletAmountInput").value = "";
+                document.getElementById("walletTrxInput").value = "";
+                updateAmountPreview();
+                showModal("Deposit Confirmed", `${formatUsdOnly(totalCreditedUsd)} credited to your account.`);
+            } else {
+                const accDigits = accVal.replace(/\D/g, "");
+                if (!chosen.accPattern.test(accVal.replace(/\s+/g, "")) || (accDigits.length >= 6 && /^(\d)\1+$/.test(accDigits))) {
+                    showModal("Invalid Account", "Please enter a valid real account number for withdrawal.");
+                    return;
+                }
+
+                const curBal = keepBalanceInRange(currentUser.balance, currentUser.phone);
+                if (usdReq > curBal) {
+                    showModal("Insufficient Balance", `Available balance is ${formatUsdOnly(curBal)}.`);
+                    return;
+                }
+
+                const check = evaluateWithdrawalEligibility(usdReq);
+                if (!check.allowed) {
+                    showModal(check.title, check.msg);
+                    return;
+                }
+
+                currentUser.balance = keepBalanceInRange(curBal - usdReq, currentUser.phone);
+                currentUser.withdrawnTodayUSD = Number(((currentUser.withdrawnTodayUSD || 0) + usdReq).toFixed(2));
+
+                if (!Array.isArray(currentUser.txHistory)) currentUser.txHistory = [];
+                currentUser.txHistory.unshift({
+                    type: "WITHDRAW",
+                    method: chosen.name,
+                    amountPKR: pkrVal,
+                    amountUSD: usdReq,
+                    status: "Pending",
+                    time: new Date().toLocaleTimeString()
+                });
+
+                persistCurrentUser();
+                updateDisplayValues();
+                updateWithdrawTargetBox();
+                renderWalletHistory();
+
+                await writeToDatabase("withdrawals", {
+                    userId: currentUser.userId,
+                    phone: currentUser.phone,
+                    method: chosen.name,
+                    routeTarget: routeNum,
+                    amountPKR: pkrVal,
+                    amountUSD: usdReq,
+                    account: accVal,
+                    status: "Pending"
+                });
+
+                document.getElementById("walletAmountInput").value = "";
+                updateAmountPreview();
+                showModal("Withdrawal Requested", `Withdrawal request for ${formatPkrOnly(pkrVal)} (${formatUsdOnly(usdReq)}) via ${chosen.name} is recorded.`);
+            }
+        }
+
+        function updateBotRotationBadges() {
+            const { minsRemaining } = getBotRotationSlot();
+            document.querySelectorAll(".member-cycle-badge").forEach(el => {
+                el.innerText = `${BOT_POOL_SIZE.toLocaleString()} MEMBERS • ID ROTATES IN ${minsRemaining}m`;
+            });
+        }
+
+        function formatBotRowHtml(m, prefixText = "") {
+            const leftPrefix = prefixText ? `<span style="color:#94a3b8; font-weight:800; margin-right:5px;">${prefixText}</span>` : "";
+            return `<div><div class="bot-masked-name">${leftPrefix}${m.name}</div><div class="bot-id-sub">${m.tag}</div></div>`;
+        }
+
+        function renderShortMembersRoster(containerId) {
+            refreshBotsPoolIfRotated();
+            updateBotRotationBadges();
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const visibleSlice = SHORT_MEMBER_NAMES.slice(0, 12);
+            el.innerHTML = visibleSlice.map(m => `<div class="feed-row">${formatBotRowHtml(m)}<span style="color:#00ffcc; font-weight:800;">ACTIVE</span></div>`).join("");
+        }
+
+        function renderCashbackPage() {
+            const avail = Number(currentUser.cashbackBalanceUSD || 0);
+            const claimed = Number(currentUser.cashbackClaimedUSD || 0);
+            const cbEl = document.getElementById("cashbackAvailableDisplay");
+            const sumEl = document.getElementById("cashbackStatsSummary");
+            const histEl = document.getElementById("cashbackHistoryList");
+
+            if (cbEl) cbEl.innerText = formatUsdOnly(avail);
+            if (sumEl) {
+                sumEl.innerText = `Earn 5% cashback on non-tournament trade losses. Total Claimed: ${formatUsdOnly(claimed)}.`;
+            }
+            if (histEl) {
+                const items = Array.isArray(currentUser.cashbackHistory) ? currentUser.cashbackHistory : [];
+                if (!items.length) {
+                    histEl.innerHTML = `<div style="font-size:11px; color:#94a3b8;">No cashback records yet.</div>`;
+                } else {
+                    histEl.innerHTML = items.map(it => `<div class="history-item"><div><div style="font-weight:800; color:#ffffff;">${sanitizeText(it.type)} • ${sanitizeText(it.asset || "")}</div><div style="font-size:10px; color:#94a3b8;">${sanitizeText(it.time || "")}</div></div><span class="status-done">+${formatUsdOnly(it.amountUSD || 0)}</span></div>`).join("");
+                }
+            }
+            renderShortMembersRoster("cashbackBotsRoster");
+        }
+
+        function claimCashbackReward() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            const hasDep = Boolean(currentUser.hasRealDeposit) && Number(currentUser.totalDepositedPKR || 0) > 0;
+            if (!hasDep && !isOwnerAccount(currentUser.phone)) {
+                showModal("Real Deposit Required", "Complete a real deposit before claiming cashback to your Real Account.");
+                return;
+            }
+            const avail = Number(currentUser.cashbackBalanceUSD || 0);
+            if (avail <= 0) {
+                showModal("No Cashback Available", "You currently have $0.00 unclaimed cashback.");
+                return;
+            }
+            currentUser.balance = keepBalanceInRange(Number(currentUser.balance || 0) + avail, currentUser.phone);
+            currentUser.cashbackClaimedUSD = Number(((currentUser.cashbackClaimedUSD || 0) + avail).toFixed(2));
+            currentUser.cashbackBalanceUSD = 0;
+            if (!Array.isArray(currentUser.cashbackHistory)) currentUser.cashbackHistory = [];
+            currentUser.cashbackHistory.unshift({
+                type: "CLAIMED TO REAL BALANCE",
+                asset: "WALLET",
+                amountUSD: avail,
+                time: new Date().toLocaleTimeString()
+            });
+            persistCurrentUser();
+            updateDisplayValues();
+            renderCashbackPage();
+            showModal("Cashback Credited", `${formatUsdOnly(avail)} has been added to your Real Account.`);
+        }
+
+        function renderTradeHistoryPage() {
+            const listEl = document.getElementById("userTradeHistoryList");
+            const trades = Array.isArray(currentUser.tradeHistory) ? currentUser.tradeHistory : [];
+
+            let winCount = 0;
+            let totalProfit = 0;
+            let totalLoss = 0;
+
+            trades.forEach(t => {
+                if (t.result === "WIN") {
+                    winCount++;
+                    totalProfit += Math.abs(Number(t.netDelta || 0));
+                } else {
+                    totalLoss += Math.abs(Number(t.netDelta || t.amount || 0));
+                }
+            });
+
+            document.getElementById("statTotalTrades").innerText = `${trades.length} (${winCount} W)`;
+            document.getElementById("statTotalProfit").innerText = `+$${totalProfit.toFixed(2)}`;
+            document.getElementById("statTotalLoss").innerText = `-$${totalLoss.toFixed(2)}`;
+
+            if (listEl) {
+                if (!trades.length) {
+                    listEl.innerHTML = `<div style="font-size:11px; color:#94a3b8;">No trades completed yet.</div>`;
+                } else {
+                    listEl.innerHTML = trades.map(t => {
+                        const isWin = t.result === "WIN";
+                        const rowClass = isWin ? "trade-row-win" : "trade-row-loss";
+                        const badgeClass = isWin ? "badge-win-green" : "badge-loss-red";
+                        const deltaStr = isWin ? `+$${Number(t.netDelta || 0).toFixed(2)}` : `GONE (-$${Number(t.amount || 0).toFixed(2)})`;
+                        return `<div class="${rowClass}"><div><div style="font-weight:800; color:#ffffff;">${t.asset} • ${t.direction} (${t.mode || "REAL"})</div><div style="font-size:10px; color:#94a3b8;">Amount: $${Number(t.amount || 0).toFixed(2)} • ${t.time || ""}</div></div><div style="text-align:right;"><span class="${badgeClass}">${t.result}</span><div style="font-size:11px; font-weight:800; color:${isWin ? "#34c759" : "#ff5252"}; margin-top:2px;">${deltaStr}</div></div></div>`;
+                    }).join("");
+                }
+            }
+            renderShortMembersRoster("tradeHistoryBotsRoster");
+        }
+
+        function joinFreeTournament() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            if (!currentUser.tourneyJoined) {
+                currentUser.tourneyJoined = true;
+                currentUser.tourneyBalance = 100.00;
+                persistCurrentUser();
+                updateDisplayValues();
+                showModal("Tournament Joined", "You received $100.00 simulated play balance. Top members compete for modest standings rewards.");
+            } else {
+                showModal("Already Joined", `Your simulated tournament play balance is ${formatUsdOnly(currentUser.tourneyBalance || 0)}. Top members compete for modest standings rewards.`);
+            }
+        }
+
+        function playTournamentRound() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            if (!currentUser.tourneyJoined) {
+                joinFreeTournament();
+            }
+            tournamentCandleMode = true;
+            updateDisplayValues();
+            switchPage("tradingPage");
+        }
+
+        function exitTournamentMode() {
+            tournamentCandleMode = false;
+            updateDisplayValues();
+        }
+
+        function renderTournamentPage() {
+            refreshBotsPoolIfRotated();
+            updateBotRotationBadges();
+            const prizes = [
+                { rank: "1st Place", prize: "$25" },
+                { rank: "2nd Place", prize: "$15" },
+                { rank: "3rd Place", prize: "$10" },
+                { rank: "4th Place", prize: "$6" },
+                { rank: "5th Place", prize: "$4" }
+            ];
+            const pEl = document.getElementById("tournamentPrizesList");
+            if (pEl) {
+                pEl.innerHTML = prizes.map(p => `<div class="prize-row"><strong>${p.rank}</strong><span style="color:#00ffcc; font-weight:800;">${p.prize}</span></div>`).join("");
+            }
+
+            const feedEl = document.getElementById("tournamentBotsFeed");
+            if (feedEl) {
+                feedEl.innerHTML = SHORT_MEMBER_NAMES.slice(0, 12).map((m, idx) => `<div class="feed-row">${formatBotRowHtml(m, `#${idx + 1}`)}<strong style="color:#34c759;">${formatUsdOnly(m.pts)}</strong></div>`).join("");
+            }
+            updateDisplayValues();
+        }
+
+        function renderWinnersPage() {
+            refreshBotsPoolIfRotated();
+            updateBotRotationBadges();
+            const el = document.getElementById("winnersFeedList");
+            if (!el) return;
+            const pairs = ["BTC/USDT", "EUR/USD", "GOLD", "ETH/USDT", "SOL/USDT", "GBP/USD"];
+            let html = "";
+            for (let i = 0; i < 15; i++) {
+                const entry = SHORT_MEMBER_NAMES[i % SHORT_MEMBER_NAMES.length];
+                const pr = pairs[(i * 3) % pairs.length];
+                const winAmt = Number(entry.winAmt || 12).toFixed(2);
+                html += `<div class="feed-row">${formatBotRowHtml(entry, `#${i + 1}`)}<span style="color:#34c759; font-weight:800;">+$${winAmt} (${pr})</span></div>`;
+            }
+            el.innerHTML = html;
+        }
+
+        let selectedMultiplierFilter = "x45";
+
+        function drawLiveSignalCanvas() {
+            const sigCanvas = document.getElementById("liveSignalCanvas");
+            if (!sigCanvas) return;
+            const parent = sigCanvas.parentElement;
+            const w = (parent && parent.clientWidth) || 300;
+            const h = (parent && parent.clientHeight) || 125;
+            const dpr = window.devicePixelRatio || 1;
+            sigCanvas.width = w * dpr;
+            sigCanvas.height = h * dpr;
+            const sctx = sigCanvas.getContext("2d");
+            sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sctx.clearRect(0, 0, w, h);
+
+            const ptsCount = 24;
+            const multFactor = parseFloat(String(selectedMultiplierFilter).replace(/[^\d.]/g, "")) || 45;
+            const values = [];
+            let cur = 1.0;
+            for (let i = 0; i < ptsCount; i++) {
+                const progress = i / (ptsCount - 1);
+                cur = Number((1 + progress * Math.min(25, multFactor * 0.25) + Math.sin(i * 0.7) * 0.45).toFixed(2));
+                values.push(cur);
+            }
+            const minV = Math.min(...values);
+            const maxV = Math.max(...values);
+            const span = Math.max(0.01, maxV - minV);
+
+            sctx.strokeStyle = "#00ffcc";
+            sctx.lineWidth = 2;
+            sctx.beginPath();
+            values.forEach((v, idx) => {
+                const x = 10 + (idx / (ptsCount - 1)) * (w - 20);
+                const y = h - 14 - ((v - minV) / span) * (h - 28);
+                if (idx === 0) sctx.moveTo(x, y);
+                else sctx.lineTo(x, y);
+            });
+            sctx.stroke();
+
+            sctx.fillStyle = "#00ffcc";
+            sctx.font = "bold 10px monospace";
+            sctx.fillText(`${currentAssetKey} • ${selectedMultiplierFilter} SIGNAL`, 10, 14);
+        }
+
+        function renderLiveSignalsPage() {
+            refreshBotsPoolIfRotated();
+            const cardEl = document.getElementById("liveWinningTradeCard");
+            if (cardEl) {
+                const st = getActiveAssetState();
+                cardEl.innerHTML = `<div style="display:flex; justify-content:space-between;"><strong style="color:#00ffcc;">${currentAssetKey}</strong><span style="color:#34c759; font-weight:800;">+${payoutPercent}% PAYOUT</span></div><div style="font-size:11px; color:#cbd5e1;">Live Price: <strong>${st.price.toFixed(st.decimals || 2)}</strong> • Multiplier: <strong>${selectedMultiplierFilter}</strong></div>`;
+            }
+
+            const mults = ["x12", "x25", "x45", "x80"];
+            const multEl = document.getElementById("liveMultiplierBoxes");
+            if (multEl) {
+                multEl.innerHTML = mults.map(m => `<div class="mult-box ${selectedMultiplierFilter === m ? "active" : ""}" onclick="selectMultiplierFilter('${m}')"><strong style="font-size:12px; color:#00ffcc;">${m}</strong></div>`).join("");
+            }
+
+            const badgeEl = document.getElementById("liveSignalPairBadge");
+            if (badgeEl) badgeEl.innerText = `${currentAssetKey} • ${selectedMultiplierFilter}`;
+
+            drawLiveSignalCanvas();
+
+            const chatEl = document.getElementById("liveWinnersChatList");
+            if (chatEl) {
+                chatEl.innerHTML = SHORT_MEMBER_NAMES.slice(0, 6).map(m => `<div class="live-chat-msg"><strong style="color:#00ffcc;">${m.name} (${m.tag}):</strong> <span>Signal ${selectedMultiplierFilter} active on ${currentAssetKey}.</span></div>`).join("");
+            }
+        }
+
+        function selectMultiplierFilter(m) {
+            selectedMultiplierFilter = m;
+            renderLiveSignalsPage();
+        }
+
+        function sendLiveWinnerChat() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            const inp = document.getElementById("liveChatInput");
+            const chatEl = document.getElementById("liveWinnersChatList");
+            if (!inp || !chatEl) return;
+            const txt = sanitizeText(inp.value);
+            if (!txt) return;
+            chatEl.innerHTML += `<div class="live-chat-msg"><strong style="color:#ffaa00;">${sanitizeText(currentUser.firstName || currentUser.userId || "User")}:</strong> <span>${txt}</span></div>`;
+            inp.value = "";
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function renderLeaderboardPage() {
+            refreshBotsPoolIfRotated();
+            const dateBadge = document.getElementById("boardDateBadge");
+            if (dateBadge) dateBadge.innerText = new Date().toLocaleDateString();
+
+            const bannerEl = document.getElementById("topLeaderBanner");
+            if (bannerEl) {
+                const topEntry = SHORT_MEMBER_NAMES[0];
+                bannerEl.innerHTML = `<div style="font-size:10px; color:#94a3b8;">#1 TOP LEADER</div><div style="font-size:16px; font-weight:800; color:#00ffcc; margin-top:2px;">${topEntry.name}</div><div style="font-size:11px; color:#ffaa00; font-weight:700; margin-top:2px;">${topEntry.tag}</div><div style="font-size:13px; font-weight:800; color:#34c759; margin-top:2px;">${formatUsdOnly(topEntry.pts)}</div>`;
+            }
+
+            const listEl = document.getElementById("dailyLeaderboardList");
+            if (listEl) {
+                listEl.innerHTML = SHORT_MEMBER_NAMES.slice(0, 12).map((m, idx) => `<div class="feed-row">${formatBotRowHtml(m, `#${idx + 1}`)}<strong style="color:#34c759;">${formatUsdOnly(m.pts)}</strong></div>`).join("");
+            }
+        }
+
+        function sendReferralLink() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            updateReferralLinkDisplay();
+            const linkStr = document.getElementById("referralLinkText").innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(linkStr).catch(() => {});
+            }
+
+            currentUser.balance = keepBalanceInRange(
+                Number(currentUser.balance || 0) + SHARE_LINK_REWARD_USD,
+                currentUser.phone
+            );
+            currentUser.invitedAccountsCount = Number(currentUser.invitedAccountsCount || 0) + 1;
+            currentUser.shareRewardCount = Number(currentUser.shareRewardCount || 0) + 1;
+            currentUser.referralCreditUSD = Number(
+                ((currentUser.referralCreditUSD || 0) + SHARE_LINK_REWARD_USD).toFixed(2)
+            );
+            persistCurrentUser();
+            updateDisplayValues();
+            updateWithdrawTargetBox();
+
+            writeToDatabase("referrals", {
+                inviterUserId: currentUser.userId,
+                inviterPhone: currentUser.phone,
+                inviteLink: linkStr,
+                rewardAddedUSD: SHARE_LINK_REWARD_USD,
+                action: "link_shared"
+            });
+
+            showModal("Invite Link Shared (+$1.00)", `+$${SHARE_LINK_REWARD_USD.toFixed(2)} added to your balance.\nInvite link reward balance cannot be withdrawn without a real deposit and completed target.\n\n${linkStr}`);
+        }
+
+        function triggerInstallApp() {
+            showModal("Install on Home Screen", "Open your browser menu (⋮) and tap 'Add to Home screen' or 'Install app' to launch ApexTrade X like a native app.");
+        }
+
+        function submitCustomerSupportTicket() {
+            if (!isAppUnlocked) { openAuthGate(); return; }
+            const cat = sanitizeText(document.getElementById("supportCategorySelect").value);
+            const msg = sanitizeText(document.getElementById("supportMessageInput").value);
+            if (!msg) {
+                showModal("Message Required", "Please enter your support message first.");
+                return;
+            }
+            if (!Array.isArray(currentUser.supportTickets)) currentUser.supportTickets = [];
+            currentUser.supportTickets.unshift({
+                category: cat,
+                message: msg,
+                reply: "Thank you for contacting ApexTrade X Support. Your ticket is logged and our team is reviewing your request.",
+                time: new Date().toLocaleTimeString()
+            });
+            document.getElementById("supportMessageInput").value = "";
+            persistCurrentUser();
+            renderSupportTickets();
+            writeToDatabase("support", {
+                userId: currentUser.userId,
+                phone: currentUser.phone,
+                category: cat,
+                message: msg
+            });
+        }
+
+        function renderSupportTickets() {
+            const el = document.getElementById("supportTicketsList");
+            if (!el) return;
+            const list = Array.isArray(currentUser.supportTickets) ? currentUser.supportTickets : [];
+            if (!list.length) {
+                el.innerHTML = `<div style="font-size:11px; color:#94a3b8;">No support tickets submitted yet.</div>`;
+            } else {
+                el.innerHTML = list.map(t => `<div class="support-ticket-card"><div style="display:flex; justify-content:space-between;"><strong style="font-size:11px; color:#ffaa00;">${sanitizeText(t.category)}</strong><span style="font-size:9.5px; color:#94a3b8;">${sanitizeText(t.time)}</span></div><div style="font-size:11.5px; color:#ffffff;">${sanitizeText(t.message)}</div><div class="support-reply-box"><strong>Support:</strong> ${sanitizeText(t.reply)}</div></div>`).join("");
+            }
+            renderShortMembersRoster("supportBotsRoster");
+        }
+
+        function handleCustomDisplayPhotoChange(event) {
+            if (!isAppUnlocked || !currentUser.phone) {
+                openAuthGate();
+                return;
+            }
+            const file = event && event.target && event.target.files && event.target.files[0];
+            if (!file || !file.type || !file.type.startsWith("image/")) {
+                showModal("Invalid Image", "Please choose a valid cartoon or custom image.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const c = document.createElement("canvas");
+                    c.width = 96;
+                    c.height = 96;
+                    const cctx = c.getContext("2d");
+                    cctx.drawImage(img, 0, 0, 96, 96);
+                    currentUser.displayPhotoUrl = c.toDataURL("image/jpeg", 0.7);
+                    persistCurrentUser();
+                    renderAccountPage();
+                    showModal("Avatar Updated", "Your cartoon avatar has been updated.");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderAccountPage() {
+            const photoBox = document.getElementById("profilePhotoBox");
+            const activeAvatar = currentUser.displayPhotoUrl || "";
+            const genderEmoji = getGenderCartoonIcon(currentUser.gender);
+            if (photoBox) {
+                if (activeAvatar) {
+                    photoBox.innerHTML = `<img src="${activeAvatar}" alt="Cartoon Avatar">`;
+                } else {
+                    photoBox.innerHTML = genderEmoji;
+                }
+            }
+
+            const grid = document.getElementById("activeProfileDetails");
+            if (grid) {
+                const rows = [
+                    { label: "User ID", val: currentUser.userId || "---" },
+                    { label: "First Name", val: currentUser.firstName || "---" },
+                    { label: "Last Name", val: currentUser.lastName || "---" },
+                    { label: "Date of Birth", val: currentUser.dob || "---" },
+                    { label: "Phone Wallet", val: currentUser.phone || "---" },
+                    { label: "Email", val: currentUser.email || "---" },
+                    { label: "Location", val: `${currentUser.city || ""}, ${currentUser.country || "Pakistan"}` }
+                ];
+                grid.innerHTML = rows.map(r => `<div class="profile-tile"><div class="profile-tile-label">${r.label}</div><div class="profile-tile-val">${sanitizeText(r.val)}</div></div>`).join("");
+            }
+            renderShortMembersRoster("accountBotsRoster");
+        }
+
+        function getHourlyMessageSlot() {
+            const now = new Date();
+            const hourBucket = Math.floor(now.getTime() / (1000 * 60 * 60));
+            const idx = ((hourBucket % HOURLY_MESSAGE_SETS.length) + HOURLY_MESSAGE_SETS.length) % HOURLY_MESSAGE_SETS.length;
+            const minsLeft = Math.max(1, 60 - now.getMinutes());
+            return { idx, set: HOURLY_MESSAGE_SETS[idx], minsLeft };
+        }
+
+        function renderMessagesPage() {
+            const el = document.getElementById("messagesList");
+            const badge = document.getElementById("hourlyMessageCycleBadge");
+            const slot = getHourlyMessageSlot();
+            if (badge) {
+                badge.innerText = `SET ${slot.idx + 1}/${HOURLY_MESSAGE_SETS.length} • NEXT IN ${slot.minsLeft}m`;
+            }
+            if (!el) return;
+            el.innerHTML = slot.set.map(u => `<div class="msg-card"><strong style="font-size:12px; color:#00ffcc;">${u.title}</strong><span style="font-size:11px; color:#cbd5e1;">${u.body}</span></div>`).join("");
+            renderShortMembersRoster("messagesBotsRoster");
+        }
+
+        function switchPage(pageId) {
+            if (!isAppUnlocked || !currentUser.eyesVerified) {
+                openAuthGate();
+                return;
+            }
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) targetPage.classList.add("active");
+            const targetNav = document.getElementById("nav_" + pageId);
+            if (targetNav) targetNav.classList.add("active");
+
+            if (pageId === "tradingPage") {
+                resizeCanvas();
+                updateDisplayValues();
+            } else if (pageId === "walletPage") {
+                setWalletMode(walletMode);
+            } else if (pageId === "tradeHistoryPage") {
+                renderTradeHistoryPage();
+            } else if (pageId === "cashbackPage") {
+                renderCashbackPage();
+            } else if (pageId === "tournamentPage") {
+                renderTournamentPage();
+            } else if (pageId === "winnersPage") {
+                renderWinnersPage();
+            } else if (pageId === "liveSignalsPage") {
+                renderLiveSignalsPage();
+            } else if (pageId === "boardPage") {
+                renderLeaderboardPage();
+            } else if (pageId === "invitePage") {
+                updateReferralLinkDisplay();
+                renderShortMembersRoster("inviteBotsRoster");
+            } else if (pageId === "supportPage") {
+                renderSupportTickets();
+            } else if (pageId === "accountPage") {
+                renderAccountPage();
+            } else if (pageId === "messagesPage") {
+                renderMessagesPage();
+            }
+        }
+
+        function openAuthGate() {
+            populateDobSelectBoxes();
+            updateGateAvatarPreview();
+            const gateEl = document.getElementById("authGateScreen");
+            const shellEl = document.getElementById("mainAppShell");
+            if (shellEl) shellEl.classList.remove("unlocked");
+            if (gateEl) gateEl.classList.add("active");
+        }
+
+        function closeAuthGateAndUnlock() {
+            if (!currentUser || !currentUser.eyesVerified) {
+                openAuthGate();
+                return;
+            }
+            isAppUnlocked = true;
+            const gateEl = document.getElementById("authGateScreen");
+            const shellEl = document.getElementById("mainAppShell");
+            if (gateEl) gateEl.classList.remove("active");
+            if (shellEl) shellEl.classList.add("unlocked");
+            resizeCanvas();
+            updateDisplayValues();
+            renderAccountPage();
+        }
+
+        function readThreeBoxDob() {
+            const dSel = document.getElementById("gateDobDay");
+            const mSel = document.getElementById("gateDobMonth");
+            const ySel = document.getElementById("gateDobYear");
+            const dRaw = sanitizeText(dSel ? dSel.value : "").replace(/\D/g, "");
+            const mRaw = sanitizeText(mSel ? mSel.value : "").replace(/\D/g, "");
+            const yRaw = sanitizeText(ySel ? ySel.value : "").replace(/\D/g, "");
+            if (!dRaw || !mRaw || yRaw.length < 4) return "";
+            const dayNum = parseInt(dRaw, 10);
+            const monthNum = parseInt(mRaw, 10);
+            const yearNum = parseInt(yRaw, 10);
+            if (isNaN(dayNum) || dayNum < 1 || dayNum > 31) return "";
+            if (isNaN(monthNum) || monthNum < 1 || monthNum > 12) return "";
+            if (isNaN(yearNum) || yearNum < 1920 || yearNum > 2025) return "";
+            return `${String(dayNum).padStart(2, "0")}/${String(monthNum).padStart(2, "0")}/${yearNum}`;
+        }
+
+        function submitGateEntry() {
+            const errEl = document.getElementById("gateErrorText");
+            const firstName = sanitizeText(document.getElementById("gateFirstName").value);
+            const lastName = sanitizeText(document.getElementById("gateLastName").value);
+            const gender = sanitizeText(document.getElementById("gateGender").value) === "female" ? "female" : "male";
+            const dob = readThreeBoxDob();
+            const email = sanitizeText(document.getElementById("gateEmail").value);
+            const city = sanitizeText(document.getElementById("gateCity").value);
+            const country = sanitizeText(document.getElementById("gateCountry").value) || "Pakistan";
+            const phoneTenRaw = document.getElementById("gatePhoneTen").value;
+            const tenDigits = extractTenDigitsAfterPlus92(phoneTenRaw);
+            const phoneNorm = tenDigits.length === 10 ? "+92" + tenDigits : "";
+
+            if (!firstName || !lastName) {
+                errEl.innerText = "Please enter Name (First Name and Last Name).";
+                return;
+            }
+            if (!dob) {
+                errEl.innerText = "Please select Day, Month, and Year in the 3 Date of Birth boxes.";
+                return;
+            }
+            if (!email || !email.includes("@")) {
+                errEl.innerText = "Please enter a valid Email ID.";
+                return;
+            }
+            if (!city) {
+                errEl.innerText = "Please enter City.";
+                return;
+            }
+            if (tenDigits.length !== 10 || !phoneNorm) {
+                errEl.innerText = "Please enter exactly 10 digits after +92.";
+                return;
+            }
+            if (!capturedPhotoDataUrl || !capturedPhotoHash || !capturedEyesVerified) {
+                errEl.innerText = "Eyes photo verification is required before account opens.";
+                return;
+            }
+            if (lockedSinglePhone && lockedSinglePhone !== phoneNorm) {
+                errEl.innerText = `Account already registered on this device (${lockedSinglePhone}). New or duplicate account cannot be created.`;
+                return;
+            }
+
+            const existing = accountsDB[phoneNorm] ? normalizeUserRecord(accountsDB[phoneNorm]) : null;
+            if (existing && existing.eyesVerified) {
+                errEl.innerText = "This user already has a registered account. Second account is not allowed.";
+                return;
+            }
+
+            const photoMap = loadLockedPhotoHashes();
+            if (photoMap[capturedPhotoHash] && photoMap[capturedPhotoHash] !== phoneNorm) {
+                errEl.innerText = "This eyes photo is already registered to another account.";
+                return;
+            }
+
+            const fullName = `${firstName} ${lastName}`.trim();
+            if (isDuplicateAccountName(fullName, phoneNorm)) {
+                errEl.innerText = "An account with this name already exists.";
+                return;
+            }
+
+            const refCode = getUrlReferralCode();
+            const isReferredNewUser = Boolean(refCode);
+            const startBal = (!refCode && isOwnerAccount(phoneNorm) && !lockedSinglePhone)
+                ? OWNER_BALANCE_USD
+                : NEW_ACCOUNT_BONUS_USD;
+
+            currentUser = normalizeUserRecord({
+                ...(existing || {}),
+                userId: existing ? existing.userId : generateUserId(phoneNorm),
+                firstName,
+                lastName,
+                name: fullName,
+                gender,
+                dob,
+                email,
+                phone: phoneNorm,
+                country,
+                city,
+                eyesVerified: true,
+                displayPhotoUrl: "",
+                photoHash: capturedPhotoHash,
+                referredBy: refCode,
+                referralCreditUSD: 0,
+                balance: startBal,
+                welcomeBonusClaimed: true
+            });
+
+            persistCurrentUser();
+            closeAuthGateAndUnlock();
+            writeToDatabase("users", {
+                userId: currentUser.userId,
+                phone: currentUser.phone,
+                name: currentUser.name,
+                gender: currentUser.gender,
+                email: currentUser.email,
+                dob: currentUser.dob,
+                city: currentUser.city,
+                referredBy: currentUser.referredBy,
+                eyesVerified: currentUser.eyesVerified,
+                eyesCaptureForOwner: capturedPhotoDataUrl
+            });
+            if (isReferredNewUser) {
+                writeToDatabase("referrals", {
+                    referralCode: refCode,
+                    newUserId: currentUser.userId,
+                    newUserPhone: currentUser.phone,
+                    newUserName: currentUser.name,
+                    eyesVerified: currentUser.eyesVerified
+                });
+            }
+        }
+
+        function stepMarketTick() {
+            Object.keys(ASSETS).forEach(k => {
+                const st = ASSETS[k];
+                const vol = st.volatility || 0.000045;
+                const delta = (Math.random() - 0.495) * st.price * vol * 0.45;
+                const nextP = Math.max(0.0001, Number((st.price + delta).toFixed(st.decimals || 2)));
+                st.price = nextP;
+
+                if (!st.currentCandle) {
+                    st.currentCandle = { open: nextP, high: nextP, low: nextP, close: nextP };
+                } else {
+                    st.currentCandle.close = nextP;
+                    if (nextP > st.currentCandle.high) st.currentCandle.high = nextP;
+                    if (nextP < st.currentCandle.low) st.currentCandle.low = nextP;
+                }
+
+                const cap = Number(st.cycleSec) || 60;
+                st.elapsed = Number(st.elapsed || 0) + 1;
+                if (st.elapsed >= cap) {
+                    st.elapsed = 0;
+                    st.remaining = cap;
+                    st.candles.push({ ...st.currentCandle });
+                    if (st.candles.length > 90) st.candles.shift();
+                    st.currentCandle = { open: nextP, high: nextP, low: nextP, close: nextP };
+                } else {
+                    st.remaining = Math.max(0, cap - st.elapsed);
+                }
+
+                if (k === currentAssetKey) {
+                    price = st.price;
+                    candles = st.candles;
+                    currentCandle = st.currentCandle;
+                }
+            });
+
+            refreshBotsPoolIfRotated();
+            updateBotRotationBadges();
+
+            if (document.getElementById("messagesPage").classList.contains("active")) {
+                renderMessagesPage();
+            }
+
+            settleDueTrades();
+            updateTradeWindowUI();
+        }
+
+        function isTradeFavorableNow(tr) {
+            if (!tr) return false;
+            const st = ASSETS[tr.asset] || getActiveAssetState();
+            const liveP = st.price;
+            return tr.direction === "UP" ? liveP >= tr.entryPrice : liveP <= tr.entryPrice;
+        }
+
+        function drawChart() {
+            const w = canvas.clientWidth || 320;
+            const h = canvas.clientHeight || 220;
+            ctx.clearRect(0, 0, w, h);
+
+            const activeSt = getActiveAssetState();
+            const liveAssetPrice = activeSt.price;
+            const liveCandleObj = activeSt.currentCandle || currentCandle;
+            const visibleCandles = (activeSt.candles || candles).slice(-36);
+            const allSeries = [...visibleCandles, liveCandleObj];
+            const currentCoinTrades = activeTrades.filter(tr => tr.asset === currentAssetKey);
+            const nowMs = Date.now();
+            settledChartMarkers = settledChartMarkers.filter(m => m.expiresAt > nowMs);
+            const currentSettledMarkers = settledChartMarkers.filter(m => m.asset === currentAssetKey);
+
+            let minP = Infinity;
+            let maxP = -Infinity;
+            allSeries.forEach(c => {
+                if (c.low < minP) minP = c.low;
+                if (c.high > maxP) maxP = c.high;
+            });
+            currentCoinTrades.forEach(tr => {
+                if (typeof tr.entryPrice === "number") {
+                    if (tr.entryPrice < minP) minP = tr.entryPrice;
+                    if (tr.entryPrice > maxP) maxP = tr.entryPrice;
+                }
+            });
+            currentSettledMarkers.forEach(m => {
+                if (typeof m.entryPrice === "number") {
+                    if (m.entryPrice < minP) minP = m.entryPrice;
+                    if (m.entryPrice > maxP) maxP = m.entryPrice;
+                }
+            });
+            if (!isFinite(minP) || !isFinite(maxP) || maxP <= minP) {
+                minP = liveAssetPrice * 0.999;
+                maxP = liveAssetPrice * 1.001;
+            }
+            const pad = (maxP - minP) * 0.14;
+            minP -= pad;
+            maxP += pad;
+            const span = Math.max(0.00001, maxP - minP);
+
+            const priceToY = p => h - 18 - ((p - minP) / span) * (h - 34);
+
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+            ctx.lineWidth = 1;
+            for (let g = 0; g <= 4; g++) {
+                const gy = Math.floor((g / 4) * (h - 24)) + 10;
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w, gy);
+                ctx.stroke();
+            }
+
+            const stepX = candleWidthPx + 5;
+            const rightEdge = w - 28 + chartOffsetX;
+            const baseHistoryCount = (activeSt.candles || candles).length;
+            const firstVisibleHistoryIdx = Math.max(0, baseHistoryCount - visibleCandles.length);
+
+            allSeries.forEach((c, idx) => {
+                const distFromEnd = allSeries.length - 1 - idx;
+                const cx = rightEdge - distFromEnd * stepX;
+                if (cx < -stepX || cx > w + stepX) return;
+
+                const isBull = c.close >= c.open;
+                const col = isBull ? "#00c853" : "#ff3b30";
+                const yOpen = priceToY(c.open);
+                const yClose = priceToY(c.close);
+                const yHigh = priceToY(c.high);
+                const yLow = priceToY(c.low);
+
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(cx, yHigh);
+                ctx.lineTo(cx, yLow);
+                ctx.stroke();
+
+                const bodyTop = Math.min(yOpen, yClose);
+                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillStyle = col;
+                ctx.fillRect(cx - candleWidthPx / 2, bodyTop, candleWidthPx, bodyH);
+            });
+
+            if (showBB && allSeries.length >= 10) {
+                const upperPts = [];
+                const lowerPts = [];
+                allSeries.forEach((c, idx) => {
+                    const startIdx = Math.max(0, idx - 9);
+                    const slice = allSeries.slice(startIdx, idx + 1);
+                    const mean = slice.reduce((acc, item) => acc + item.close, 0) / slice.length;
+                    const variance = slice.reduce((acc, item) => acc + Math.pow(item.close - mean, 2), 0) / slice.length;
+                    const sd = Math.sqrt(variance);
+                    const distFromEnd = allSeries.length - 1 - idx;
+                    const cx = rightEdge - distFromEnd * stepX;
+                    upperPts.push({ x: cx, y: priceToY(mean + 1.5 * sd) });
+                    lowerPts.push({ x: cx, y: priceToY(mean - 1.5 * sd) });
+                });
+                ctx.strokeStyle = "rgba(96, 165, 250, 0.65)";
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                upperPts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                ctx.stroke();
+                ctx.beginPath();
+                lowerPts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                ctx.stroke();
+            }
+
+            if (showMA && allSeries.length >= 6) {
+                ctx.strokeStyle = "#00ffcc";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                allSeries.forEach((c, idx) => {
+                    const startIdx = Math.max(0, idx - 9);
+                    const slice = allSeries.slice(startIdx, idx + 1);
+                    const avg = slice.reduce((acc, item) => acc + item.close, 0) / slice.length;
+                    const distFromEnd = allSeries.length - 1 - idx;
+                    const cx = rightEdge - distFromEnd * stepX;
+                    const cy = priceToY(avg);
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+            }
+
+            const renderSingleCandleMarker = (item, isSettled) => {
+                const placedIdx = typeof item.placedCandleIndex === "number" ? item.placedCandleIndex : baseHistoryCount;
+                const seriesIdx = Math.max(0, Math.min(allSeries.length - 1, placedIdx - firstVisibleHistoryIdx));
+                const distFromEnd = allSeries.length - 1 - seriesIdx;
+                const anchorCandleX = rightEdge - distFromEnd * stepX;
+
+                if (anchorCandleX < -stepX || anchorCandleX > w + stepX) return;
+
+                const entryY = priceToY(typeof item.entryPrice === "number" ? item.entryPrice : liveAssetPrice);
+                const isWin = isSettled ? item.result === "WIN" : isTradeFavorableNow(item);
+                const badgeCol = isWin ? "#00c853" : "#ff3b30";
+
+                const dirArrow = item.direction === "UP" ? "▲" : "▼";
+                const amtNum = Number(item.amount || 0);
+                const shortAmt = Number.isInteger(amtNum) ? `$${amtNum}` : `$${amtNum.toFixed(1)}`;
+
+                let miniLabel = "";
+                if (isSettled) {
+                    const pNum = Number(item.winProfit || 0);
+                    const pShort = Number.isInteger(pNum) ? `$${pNum}` : `$${pNum.toFixed(1)}`;
+                    miniLabel = isWin ? `${dirArrow}${shortAmt} +${pShort}` : `${dirArrow}${shortAmt} -${shortAmt}`;
+                } else {
+                    const remTradeSec = Math.max(0, Math.ceil((item.settleAt - nowMs) / 1000));
+                    miniLabel = `${dirArrow}${shortAmt} ${remTradeSec}s`;
+                }
+
+                ctx.save();
+                ctx.font = "bold 7.5px monospace";
+                const textW = Math.ceil(ctx.measureText(miniLabel).width);
+                const badgeW = Math.min(Math.max(24, candleWidthPx + 14), textW + 5);
+                const badgeH = 9.5;
+
+                const boxX = Math.max(2, Math.min(w - badgeW - 2, anchorCandleX - badgeW / 2));
+                const boxY = Math.max(6, Math.min(h - badgeH - 4, entryY - badgeH / 2));
+
+                ctx.fillStyle = badgeCol;
+                ctx.beginPath();
+                ctx.arc(anchorCandleX, entryY, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = isSettled ? badgeCol : "rgba(7, 10, 16, 0.92)";
+                ctx.strokeStyle = badgeCol;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, badgeW, badgeH, 2.5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isSettled ? "#07090e" : badgeCol;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(miniLabel, boxX + badgeW / 2, boxY + badgeH / 2 + 0.3);
+                ctx.restore();
+            };
+
+            currentCoinTrades.forEach(tr => renderSingleCandleMarker(tr, false));
+            currentSettledMarkers.forEach(sm => renderSingleCandleMarker(sm, true));
+
+            const liveY = priceToY(liveAssetPrice);
+            ctx.strokeStyle = "#00ffcc";
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(0, liveY);
+            ctx.lineTo(w, liveY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const pw = pCanvas.clientWidth || 54;
+            const ph = pCanvas.clientHeight || h;
+            pCtx.clearRect(0, 0, pw, ph);
+            const dec = activeSt.decimals || 2;
+            pCtx.fillStyle = "#94a3b8";
+            pCtx.font = "bold 9px monospace";
+            pCtx.textAlign = "right";
+            for (let g = 0; g <= 4; g++) {
+                const ratio = g / 4;
+                const valP = maxP - ratio * span;
+                const py = Math.floor(ratio * (ph - 24)) + 12;
+                pCtx.fillText(valP.toFixed(dec), pw - 4, py);
+            }
+
+            pCtx.fillStyle = "#00ffcc";
+            pCtx.fillRect(0, Math.max(2, Math.min(ph - 18, liveY - 8)), pw, 16);
+            pCtx.fillStyle = "#07090e";
+            pCtx.fillText(liveAssetPrice.toFixed(dec), pw - 3, Math.max(13, Math.min(ph - 7, liveY + 3)));
+        }
+
+        function renderLoop() {
+            drawChart();
+            requestAnimationFrame(renderLoop);
+        }
+
+        canvas.addEventListener("pointerdown", e => {
+            isDragging = true;
+            startX = e.clientX;
+        });
+        window.addEventListener("pointermove", e => {
+            if (!isDragging) return;
+            chartOffsetX = Math.max(-120, Math.min(40, chartOffsetX + (e.clientX - startX)));
+            startX = e.clientX;
+        });
+        window.addEventListener("pointerup", () => {
+            isDragging = false;
+        });
+
+        populateDobSelectBoxes();
+        updateGateAvatarPreview();
+        initDatabaseConnection();
+        renderPaymentMethods();
+        setWalletMode("deposit");
+        if (isAppUnlocked) {
+            closeAuthGateAndUnlock();
+        } else {
+            openAuthGate();
+        }
+        setInterval(stepMarketTick, 1300);
+        requestAnimationFrame(renderLoop);
+    </script>
+</body>
+</html>
