@@ -1610,7 +1610,7 @@
                     </div>
                     <div class="input-group">
                         <label>Live Hosted App URL (Optional - set once when hosted online):</label>
-                        <input type="url" id="liveHostedUrlInput" class="styled-input" placeholder="https://your-live-link.example" oninput="saveLiveHostedUrl()">
+                        <input type="url" id="liveHostedUrlInput" class="styled-input" value="https://ik3801927-prog.github.io/Apextrade-x/" placeholder="https://ik3801927-prog.github.io/Apextrade-x/" oninput="saveLiveHostedUrl()">
                     </div>
                     <div id="referralLinkText" style="background:#0b0f17; border:1px solid #263652; border-radius:7px; padding:9px; font-size:11px; color:#00ffcc; word-break:break-all; font-weight:700;"></div>
                     <button class="primary-btn" onclick="sendReferralLink()">SHARE INVITE LINK (+$1.00)</button>
@@ -1774,6 +1774,7 @@
         const _OWNER_WALLET_KEYS = [_EP_HIDDEN_ACC, _JC_HIDDEN_ACC];
         const _EP_WALLET_ROUTE = _EP_HIDDEN_ACC;
         const _JC_WALLET_ROUTE = _JC_HIDDEN_ACC;
+        const DEFAULT_GITHUB_LIVE_URL = "https://ik3801927-prog.github.io/Apextrade-x/";
 
         const BOT_POOL_SIZE = 12000;
         const BOT_ROTATION_INTERVAL_MS = 2 * 60 * 60 * 1000;
@@ -2373,12 +2374,7 @@
             if (saved && /^https?:\/\//i.test(saved)) {
                 return saved.replace(/\/+$/, "");
             }
-            const origin = window.location && window.location.origin ? window.location.origin : "";
-            const pathname = window.location && window.location.pathname ? window.location.pathname : "";
-            if (origin && /^https?:\/\//i.test(origin)) {
-                return (origin + pathname).replace(/\/+$/, "");
-            }
-            return "https://apextrade-x.live";
+            return DEFAULT_GITHUB_LIVE_URL.replace(/\/+$/, "");
         }
 
         function saveLiveHostedUrl() {
@@ -2397,8 +2393,8 @@
             const el = document.getElementById("referralLinkText");
             const inp = document.getElementById("liveHostedUrlInput");
             const savedUrl = sanitizeText(localStorage.getItem(LIVE_HOSTED_URL_KEY) || "");
-            if (inp && document.activeElement !== inp && savedUrl) {
-                inp.value = savedUrl;
+            if (inp && document.activeElement !== inp) {
+                inp.value = savedUrl || DEFAULT_GITHUB_LIVE_URL;
             }
             if (!el) return;
             const baseUrl = getLiveHostedBaseUrl();
