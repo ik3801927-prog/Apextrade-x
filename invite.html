@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#060b16">
-    <title>ApexTrade X — انسٹال کریں اور فائدے پائیں</title>
+    <title>ApexTrade X — Install App & Share (+$1.00)</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Nastaliq Urdu", Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
@@ -101,7 +101,7 @@
             gap: 9px;
             font-size: 12.5px;
             color: #e2e8f0;
-            line-height: 1.55;
+            line-height: 1.5;
         }
 
         .perk-dot {
@@ -132,8 +132,6 @@
             font-size: 12px;
             color: #00ffcc;
             word-break: break-all;
-            direction: ltr;
-            text-align: left;
             font-weight: 700;
         }
 
@@ -181,7 +179,7 @@
             font-size: 11px;
             color: #94a3b8;
             text-align: center;
-            line-height: 1.5;
+            line-height: 1.45;
         }
     </style>
 </head>
@@ -193,48 +191,48 @@
             </div>
             <div>
                 <div class="brand-title">ApexTrade <span>X</span></div>
-                <div class="brand-sub">ہوم اسکرین پر ایپ انسٹال کریں اور فائدے پائیں</div>
+                <div class="brand-sub">Install on Home Screen &amp; Share Link (+$1.00)</div>
             </div>
         </div>
 
         <div class="perks-box">
-            <div class="perks-heading">یہ ایپ انسٹال کرنے سے کیا کیا ملے گا؟</div>
+            <div class="perks-heading">What You Get With ApexTrade X:</div>
 
             <div class="perk-item">
-                <span class="perk-dot">✓</span>
-                <span><strong>ایک ٹیپ میں رسائی:</strong> فون کی ہوم اسکرین سے سیدھا ایپ کھلے گی، بار بار لنک ڈھونڈنے کی ضرورت نہیں۔</span>
+                <span class="perk-dot">&#10003;</span>
+                <span><strong>Share Link Reward (+$1.00):</strong> Share your invite link to get +$1.00 added to your balance (withdrawal target rules still apply).</span>
             </div>
 
             <div class="perk-item">
-                <span class="perk-dot">✓</span>
-                <span><strong>ویلکم بونس کا موقع:</strong> نیا اکاؤنٹ بنانے پر $10.00 ویلکم بونس کی سہولت۔</span>
+                <span class="perk-dot">&#10003;</span>
+                <span><strong>One-Tap Home Screen App:</strong> Install on your home screen for quick access anytime.</span>
             </div>
 
             <div class="perk-item">
-                <span class="perk-dot">✓</span>
-                <span><strong>لائیو چارٹ اور ٹورنامنٹ:</strong> مختلف پیئرز، فری ٹورنامنٹ اور لائیو سگنلز تک آسان رسائی۔</span>
+                <span class="perk-dot">&#10003;</span>
+                <span><strong>Welcome Bonus &amp; Tournaments:</strong> Get a $10.00 welcome bonus on new account setup plus access to free tournaments and live signals.</span>
             </div>
 
             <div class="perk-item">
-                <span class="perk-dot">✓</span>
-                <span><strong>انوائٹ اور کیش بیک فیچرز:</strong> دوستوں کو لنک بھیجنے اور کیش بیک سیکشن چیک کرنے کی سہولت۔</span>
+                <span class="perk-dot">&#10003;</span>
+                <span><strong>Cashback &amp; Easy Sharing:</strong> Copy the link in one tap and send it to friends or groups.</span>
             </div>
         </div>
 
         <div class="link-box">
-            <div class="link-label">شیئر کرنے کے لیے لنک:</div>
+            <div class="link-label">Shareable Link:</div>
             <div class="link-url" id="sharePageLink">https://ik3801927-prog.github.io/Apextrade-x/invite.html</div>
         </div>
 
         <div class="btn-row">
-            <button type="button" class="btn btn-copy" onclick="copyShareLink()">📋 لنک کاپی کریں</button>
-            <a href="https://ik3801927-prog.github.io/Apextrade-x/" class="btn btn-open">🚀 ایپ کھولیں</a>
+            <button type="button" class="btn btn-copy" onclick="copyShareLink()">Copy Link</button>
+            <a href="https://ik3801927-prog.github.io/Apextrade-x/" class="btn btn-open">Open App</a>
         </div>
 
         <div class="copied-msg" id="copiedStatus"></div>
 
         <div class="mini-note">
-            اگر کسی فون میں براؤزر کا انسٹال بٹن نظر نہ آئے تو لنک کھول کر کروم میں استعمال کیا جا سکتا ہے۔
+            If your browser does not show an install button, open the link in Chrome and use it directly.
         </div>
     </div>
 
@@ -255,7 +253,7 @@
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textToCopy).then(() => {
-                    if (status) status.innerText = "لنک کاپی ہو گیا! اب آگے بھیج دیں۔";
+                    if (status) status.innerText = "Link copied! Ready to share.";
                 }).catch(() => {
                     fallbackCopy(textToCopy, status);
                 });
@@ -271,9 +269,9 @@
             ta.select();
             try {
                 document.execCommand("copy");
-                if (statusEl) statusEl.innerText = "لنک کاپی ہو گیا! اب آگے بھیج دیں۔";
+                if (statusEl) statusEl.innerText = "Link copied! Ready to share.";
             } catch (e) {
-                if (statusEl) statusEl.innerText = "لنک اوپر سے کاپی کر لیں۔";
+                if (statusEl) statusEl.innerText = "Copy the link shown above.";
             }
             document.body.removeChild(ta);
         }
