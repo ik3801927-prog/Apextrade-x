@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#060b16">
+    <title>ApexTrade X — انسٹال کریں اور فائدے پائیں</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Nastaliq Urdu", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #10253f 0%, #07090e 72%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 14px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(165deg, rgba(16, 26, 44, 0.96) 0%, rgba(9, 14, 24, 0.98) 100%);
+            border: 1.5px solid rgba(0, 255, 204, 0.45);
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 255, 204, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-box {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: #0b1322;
+            border: 1.5px solid #00ffcc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .logo-box img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .brand-title span {
+            color: #00ffcc;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .perks-box {
+            background: rgba(11, 15, 23, 0.85);
+            border: 1px solid #223047;
+            border-radius: 14px;
+            padding: 14px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .perks-heading {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #00ffcc;
+        }
+
+        .perk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            line-height: 1.55;
+        }
+
+        .perk-dot {
+            color: #34c759;
+            font-weight: 900;
+            font-size: 14px;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .link-box {
+            background: #090e18;
+            border: 1px dashed rgba(0, 255, 204, 0.45);
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .link-label {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .link-url {
+            font-size: 12px;
+            color: #00ffcc;
+            word-break: break-all;
+            direction: ltr;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 11px;
+            padding: 11px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-copy {
+            background: #162338;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+        }
+
+        .btn-open {
+            background: linear-gradient(90deg, #00ffcc 0%, #00d4aa 100%);
+            color: #07090e;
+        }
+
+        .copied-msg {
+            font-size: 11.5px;
+            color: #34c759;
+            font-weight: 800;
+            text-align: center;
+            min-height: 16px;
+        }
+
+        .mini-note {
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand-row">
+            <div class="logo-box">
+                <img src="logo.svg" alt="ApexTrade X Logo" onerror="this.style.display='none'">
+            </div>
+            <div>
+                <div class="brand-title">ApexTrade <span>X</span></div>
+                <div class="brand-sub">ہوم اسکرین پر ایپ انسٹال کریں اور فائدے پائیں</div>
+            </div>
+        </div>
+
+        <div class="perks-box">
+            <div class="perks-heading">یہ ایپ انسٹال کرنے سے کیا کیا ملے گا؟</div>
+
+            <div class="perk-item">
+                <span class="perk-dot">✓</span>
+                <span><strong>ایک ٹیپ میں رسائی:</strong> فون کی ہوم اسکرین سے سیدھا ایپ کھلے گی، بار بار لنک ڈھونڈنے کی ضرورت نہیں۔</span>
+            </div>
+
+            <div class="perk-item">
+                <span class="perk-dot">✓</span>
+                <span><strong>ویلکم بونس کا موقع:</strong> نیا اکاؤنٹ بنانے پر $10.00 ویلکم بونس کی سہولت۔</span>
+            </div>
+
+            <div class="perk-item">
+                <span class="perk-dot">✓</span>
+                <span><strong>لائیو چارٹ اور ٹورنامنٹ:</strong> مختلف پیئرز، فری ٹورنامنٹ اور لائیو سگنلز تک آسان رسائی۔</span>
+            </div>
+
+            <div class="perk-item">
+                <span class="perk-dot">✓</span>
+                <span><strong>انوائٹ اور کیش بیک فیچرز:</strong> دوستوں کو لنک بھیجنے اور کیش بیک سیکشن چیک کرنے کی سہولت۔</span>
+            </div>
+        </div>
+
+        <div class="link-box">
+            <div class="link-label">شیئر کرنے کے لیے لنک:</div>
+            <div class="link-url" id="sharePageLink">https://ik3801927-prog.github.io/Apextrade-x/invite.html</div>
+        </div>
+
+        <div class="btn-row">
+            <button type="button" class="btn btn-copy" onclick="copyShareLink()">📋 لنک کاپی کریں</button>
+            <a href="https://ik3801927-prog.github.io/Apextrade-x/" class="btn btn-open">🚀 ایپ کھولیں</a>
+        </div>
+
+        <div class="copied-msg" id="copiedStatus"></div>
+
+        <div class="mini-note">
+            اگر کسی فون میں براؤزر کا انسٹال بٹن نظر نہ آئے تو لنک کھول کر کروم میں استعمال کیا جا سکتا ہے۔
+        </div>
+    </div>
+
+    <script>
+        (function setCurrentShareUrl() {
+            const el = document.getElementById("sharePageLink");
+            if (!el) return;
+            const cleanHref = window.location.href.split("?")[0].split("#")[0];
+            if (cleanHref && cleanHref.startsWith("http")) {
+                el.innerText = cleanHref;
+            }
+        })();
+
+        function copyShareLink() {
+            const el = document.getElementById("sharePageLink");
+            const status = document.getElementById("copiedStatus");
+            const textToCopy = el ? el.innerText.trim() : "https://ik3801927-prog.github.io/Apextrade-x/invite.html";
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    if (status) status.innerText = "لنک کاپی ہو گیا! اب آگے بھیج دیں۔";
+                }).catch(() => {
+                    fallbackCopy(textToCopy, status);
+                });
+            } else {
+                fallbackCopy(textToCopy, status);
+            }
+        }
+
+        function fallbackCopy(text, statusEl) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                if (statusEl) statusEl.innerText = "لنک کاپی ہو گیا! اب آگے بھیج دیں۔";
+            } catch (e) {
+                if (statusEl) statusEl.innerText = "لنک اوپر سے کاپی کر لیں۔";
+            }
+            document.body.removeChild(ta);
+        }
+    </script>
+</body>
+</html>
