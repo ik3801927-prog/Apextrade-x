@@ -6,28 +6,43 @@
   <style>
     body { background:#060b16; color:#fff; font-family:sans-serif; text-align:center; padding:24px; }
     button { background:#00ffcc; color:#060b16; border:none; padding:12px 18px; border-radius:8px; font-weight:bold; margin:8px; cursor:pointer; }
+    #msg { margin-top:14px; color:#00ffcc; font-size:14px; }
   </style>
 </head>
 <body>
   <h3>ApexTrade X PNG Icons</h3>
-  <button onclick="downloadIcon(192, 'icon-192.png')">Download icon-192.png</button>
-  <button onclick="downloadIcon(512, 'icon-512.png')">Download icon-512.png</button>
+  <button onclick="makePng(192, 'icon-192.png')">Download icon-192.png</button>
+  <button onclick="makePng(512, 'icon-512.png')">Download icon-512.png</button>
+  <div id="msg"></div>
   <script>
-    function downloadIcon(size, fileName) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, size, size);
-        const a = document.createElement("a");
-        a.href = canvas.toDataURL("image/png");
-        a.download = fileName;
-        a.click();
-      };
-      img.src = "./logo.svg?v=" + Date.now();
+    function makePng(size, fileName) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#060b16";
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = "#00ffcc";
+      ctx.lineWidth = Math.max(4, Math.round(size * 0.04));
+      ctx.strokeRect(size * 0.1, size * 0.1, size * 0.8, size * 0.8);
+
+      ctx.fillStyle = "#00ffcc";
+      ctx.font = "bold " + Math.round(size * 0.34) + "px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("AX", size / 2, size / 2 + size * 0.02);
+
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      document.getElementById("msg").innerText = "Triggered download: " + fileName;
     }
   </script>
 </body>
