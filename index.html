@@ -4253,13 +4253,51 @@
         }
         setInterval(stepMarketTick, 1300);
         requestAnimationFrame(renderLoop);
-    </script>
-    <script>
+
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js");
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
             });
         }
+
+        (function setupHomeScreenPngIcon() {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = function () {
+                const c = document.createElement("canvas");
+                c.width = 512;
+                c.height = 512;
+                const ctx2 = c.getContext("2d");
+                ctx2.drawImage(img, 0, 0, 512, 512);
+                const pngUrl = c.toDataURL("image/png");
+
+                document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(el => {
+                    el.type = "image/png";
+                    el.href = pngUrl;
+                });
+
+                const baseUrl = window.location.href.split("?")[0].replace(/index\.html$/, "");
+                const dynamicManifest = {
+                    name: "ApexTrade X",
+                    short_name: "ApexTrade X",
+                    start_url: baseUrl,
+                    scope: baseUrl,
+                    display: "standalone",
+                    background_color: "#060b16",
+                    theme_color: "#060b16",
+                    icons: [
+                        { src: pngUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                        { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
+                const manifestEl = document.querySelector('link[rel="manifest"]');
+                if (manifestEl) {
+                    manifestEl.href = URL.createObjectURL(blob);
+                }
+            };
+            img.src = "./logo.svg?v=" + Date.now();
+        })();
     </script>
 </body>
 </html>
