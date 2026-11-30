@@ -1755,7 +1755,6 @@
             <button class="modal-btn" onclick="closeModal()">OK</button>
         </div>
     </div>
-
     <script>
         const USD_TO_PKR_RATE = 278;
         const OWNER_BALANCE_USD = 8000.00;
@@ -3643,8 +3642,29 @@
             showModal("Invite Link Shared (+$1.00)", `+$${SHARE_LINK_REWARD_USD.toFixed(2)} added to your balance.\nInvite link reward balance cannot be withdrawn without a real deposit and completed target.\n\n${linkStr}`);
         }
 
+        let deferredInstallPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+        });
+
         function triggerInstallApp() {
-            showModal("Install on Home Screen", "Open your browser menu (⋮) and tap 'Add to Home screen' or 'Install app' to launch ApexTrade X like a native app.");
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                }).catch(() => {});
+                return;
+            }
+            showModal(
+                "Install on Home Screen",
+                "Open your browser menu (⋮) and tap 'Add to Home screen' or 'Install app' to launch ApexTrade X like a native app."
+            );
         }
 
         function submitCustomerSupportTicket() {
@@ -4275,26 +4295,6 @@
                     el.type = "image/png";
                     el.href = pngUrl;
                 });
-
-                const baseUrl = window.location.href.split("?")[0].replace(/index\.html$/, "");
-                const dynamicManifest = {
-                    name: "ApexTrade X",
-                    short_name: "ApexTrade X",
-                    start_url: baseUrl,
-                    scope: baseUrl,
-                    display: "standalone",
-                    background_color: "#060b16",
-                    theme_color: "#060b16",
-                    icons: [
-                        { src: pngUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                        { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                    ]
-                };
-                const blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
-                const manifestEl = document.querySelector('link[rel="manifest"]');
-                if (manifestEl) {
-                    manifestEl.href = URL.createObjectURL(blob);
-                }
             };
             img.src = "./logo.svg?v=" + Date.now();
         })();
