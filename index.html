@@ -1832,7 +1832,7 @@
                 { title: "Free Tournament", body: "Join Free Tournament to practice with $100.00 simulated tournament balance and compete for modest standings rewards." }
             ],
             [
-                { title: "Stake & Risk Rule", body: "Heavier stake sides lose, and trades above Rs 3,000 have a low win rate while smaller stakes stay balanced." },
+                { title: "Stake & Risk Rule", body: "Heavier stake sides lose, equal UP/DOWN amounts award one winner, and smaller stakes stay balanced." },
                 { title: "Share Link Reward (+$1.00)", body: "Sharing your invite link adds +$1.00 to your balance while existing withdrawal targets remain enforced." }
             ],
             [
@@ -2796,26 +2796,61 @@
             if (!activeTrades.length) return;
             const now = Date.now();
             const remaining = [];
+            const settledBatch = [];
 
             for (const tr of activeTrades) {
                 if (now < tr.settleAt) {
                     remaining.push(tr);
                     continue;
                 }
+                settledBatch.push(tr);
+            }
 
+            if (!settledBatch.length) return;
+
+            const equalTieWinnerByAsset = {};
+
+            for (const tr of settledBatch) {
                 const assetState = ASSETS[tr.asset] || getActiveAssetState();
-                const exitPrice = assetState.price;
+                const exitPrice = Number(assetState.price);
                 const tradePkr = Number(tr.amount || 0) * USD_TO_PKR_RATE;
                 const isOver3000Pkr = tradePkr > HIGH_STAKE_PKR_LIMIT;
-                const isHeavierSide = Boolean(tr.heavierSide && tr.direction === tr.heavierSide);
 
+                const sameAssetTrades = [...activeTrades, ...settledBatch].filter(item => item.asset === tr.asset);
+                const upTotal = sameAssetTrades
+                    .filter(item => item.direction === "UP")
+                    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+                const downTotal = sameAssetTrades
+                    .filter(item => item.direction === "DOWN")
+                    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+                const hasBothUpAndDown = upTotal > 0 && downTotal > 0;
+                const isEqualAmountBothSides = hasBothUpAndDown && Math.abs(upTotal - downTotal) <= 1e-9;
                 let won = false;
-                if (tr.isTournament || isHeavierSide) {
+
+                if (tr.isTournament) {
                     won = false;
-                } else if (isOver3000Pkr) {
-                    won = Math.random() < 0.10;
+                } else if (isEqualAmountBothSides) {
+                    if (!equalTieWinnerByAsset[tr.asset]) {
+                        const batchForAsset = settledBatch.filter(item => item.asset === tr.asset);
+                        const chosenIdx = Math.floor(Math.random() * batchForAsset.length);
+                        const chosenTrade = batchForAsset[chosenIdx] || tr;
+                        equalTieWinnerByAsset[tr.asset] = chosenTrade.id;
+                    }
+                    won = equalTieWinnerByAsset[tr.asset] === tr.id;
+                } else if (hasBothUpAndDown) {
+                    const smallerSide = upTotal < downTotal ? "UP" : "DOWN";
+                    won = tr.direction === smallerSide;
                 } else {
-                    won = Math.random() < 0.45;
+                    const heavierSide = upTotal > downTotal ? "UP" : (downTotal > upTotal ? "DOWN" : "");
+                    const isHeavierSide = Boolean(heavierSide && tr.direction === heavierSide);
+                    if (isHeavierSide) {
+                        won = false;
+                    } else if (isOver3000Pkr) {
+                        won = Math.random() < 0.10;
+                    } else {
+                        won = Math.random() < 0.50;
+                    }
                 }
 
                 let netDelta = -tr.amount;
