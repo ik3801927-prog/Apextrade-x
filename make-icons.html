@@ -1,49 +1,99 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Make Icons</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexTrade X Icon Generator</title>
   <style>
-    body { background:#060b16; color:#fff; font-family:sans-serif; text-align:center; padding:24px; }
-    button { background:#00ffcc; color:#060b16; border:none; padding:12px 18px; border-radius:8px; font-weight:bold; margin:8px; cursor:pointer; }
-    #msg { margin-top:14px; color:#00ffcc; font-size:14px; }
+    body {
+      background: #0b101b;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    .preview-box {
+      margin: 16px auto;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    canvas {
+      border: 1px solid #2b3a55;
+      border-radius: 16px;
+      background: #0b101b;
+    }
+    button {
+      background: #00d084;
+      color: #081018;
+      border: none;
+      padding: 12px 18px;
+      margin: 8px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 12px;
+      color: #9fb3c8;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <h3>ApexTrade X PNG Icons</h3>
-  <button onclick="makePng(192, 'icon-192.png')">Download icon-192.png</button>
-  <button onclick="makePng(512, 'icon-512.png')">Download icon-512.png</button>
-  <div id="msg"></div>
+  <h2>ApexTrade X Icon Generator</h2>
+  <p>Converts <code>logo.svg</code> into <code>icon-192.png</code> and <code>icon-512.png</code></p>
+
+  <div class="preview-box">
+    <canvas id="c192" width="192" height="192"></canvas>
+    <canvas id="c512" width="512" height="512" style="width:192px;height:192px;"></canvas>
+  </div>
+
+  <div>
+    <button onclick="downloadIcon('c192', 'icon-192.png')">Download icon-192.png</button>
+    <button onclick="downloadIcon('c512', 'icon-512.png')">Download icon-512.png</button>
+  </div>
+
+  <div class="status" id="status">Loading logo.svg...</div>
+
   <script>
-    function makePng(size, fileName) {
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById('status');
 
-      ctx.fillStyle = "#060b16";
-      ctx.fillRect(0, 0, size, size);
+    function drawToCanvas(img, canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "#00ffcc";
-      ctx.lineWidth = Math.max(4, Math.round(size * 0.04));
-      ctx.strokeRect(size * 0.1, size * 0.1, size * 0.8, size * 0.8);
+      // Dark background so transparent edges look clean
+      ctx.fillStyle = '#0b101b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#00ffcc";
-      ctx.font = "bold " + Math.round(size * 0.34) + "px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("AX", size / 2, size / 2 + size * 0.02);
-
-      const url = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-
-      document.getElementById("msg").innerText = "Triggered download: " + fileName;
+      const pad = canvas.width * 0.08;
+      const size = canvas.width - pad * 2;
+      ctx.drawImage(img, pad, pad, size, size);
     }
+
+    function downloadIcon(canvasId, fileName) {
+      const canvas = document.getElementById(canvasId);
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      drawToCanvas(img, 'c192');
+      drawToCanvas(img, 'c512');
+      statusEl.textContent = 'Ready! Tap the buttons above to download both PNG icons.';
+    };
+    img.onerror = function () {
+      statusEl.textContent = 'Could not load logo.svg automatically. Make sure this page runs from your site/repo folder.';
+    };
+    img.src = 'logo.svg?v=' + Date.now();
   </script>
 </body>
 </html>
