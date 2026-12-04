@@ -358,7 +358,27 @@
             font-size: 11px;
             font-weight: 700;
             outline: none;
-            max-width: 142px;
+            max-width: 148px;
+        }
+
+        .session-mode-pill {
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .session-mode-pill.live-market {
+            background: rgba(0, 255, 204, 0.14);
+            color: #00ffcc;
+            border: 1px solid rgba(0, 255, 204, 0.4);
+        }
+
+        .session-mode-pill.otc-market {
+            background: rgba(255, 170, 0, 0.14);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 170, 0, 0.4);
         }
 
         .payout-badge {
@@ -445,6 +465,109 @@
         .tool-pill.active {
             border-color: #00ffcc;
             color: #00ffcc;
+        }
+
+        .tool-pill.live-chat-trigger {
+            border-color: #00ffcc;
+            color: #00ffcc;
+            background: rgba(0, 255, 204, 0.12);
+        }
+
+        .tool-pill.live-chat-trigger.otc-pair {
+            border-color: #334155;
+            color: #94a3b8;
+            background: rgba(16, 22, 34, 0.85);
+        }
+
+        .chart-live-chat-drawer {
+            display: none;
+            position: absolute;
+            top: 34px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            z-index: 25;
+            background: rgba(10, 15, 26, 0.97);
+            border: 1px solid #00ffcc;
+            border-radius: 10px;
+            padding: 8px;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+        }
+
+        .chart-live-chat-drawer.open {
+            display: flex;
+        }
+
+        .chart-chat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #00ffcc;
+        }
+
+        .chart-chat-close {
+            background: #1a2538;
+            color: #ffffff;
+            border: 1px solid #2f4263;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .chart-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            user-select: text;
+        }
+
+        .chart-chat-msg {
+            background: #101622;
+            border: 1px solid #1f2d42;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 10.5px;
+            line-height: 1.35;
+        }
+
+        .chart-chat-form {
+            display: flex;
+            gap: 5px;
+        }
+
+        .chart-chat-input {
+            flex: 1;
+            height: 30px;
+            background: #07090e;
+            border: 1px solid #2b3c59;
+            border-radius: 6px;
+            padding: 0 8px;
+            color: #ffffff;
+            font-size: 11px;
+            outline: none;
+            user-select: text;
+        }
+
+        .chart-chat-send {
+            height: 30px;
+            padding: 0 11px;
+            border: none;
+            border-radius: 6px;
+            background: #00ffcc;
+            color: #07090e;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
         }
 
         .live-trade-banner {
@@ -638,6 +761,55 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        .card-box.quick-rise {
+            border-color: #00ffcc;
+            box-shadow: 0 0 18px rgba(0, 255, 204, 0.16);
+        }
+
+        .receiver-dest-box {
+            background: #09111e;
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 8px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 11px;
+        }
+
+        .receiver-dest-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #060910;
+            border: 1px solid #1f2e46;
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .copy-mini-btn {
+            background: #15243b;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .tid-guide-note {
+            font-size: 10.5px;
+            color: #cbd5e1;
+            background: rgba(255, 170, 0, 0.08);
+            border-left: 2.5px solid #ffaa00;
+            padding: 6px 8px;
+            border-radius: 5px;
+            line-height: 1.4;
         }
 
         .hd-cashback-hero {
@@ -1239,6 +1411,7 @@
                     <option value="USD/CHF (OTC)">USD/CHF (OTC)</option>
                     <option value="GOLD">GOLD (XAU/USD)</option>
                 </select>
+                <div class="session-mode-pill live-market" id="marketSessionBadge">LIVE</div>
                 <div class="payout-badge" id="assetPayoutBadge">+88%</div>
                 <div class="timer-badge" id="candleCountdownBadge">01:00 • Open 30s</div>
             </div>
@@ -1249,8 +1422,21 @@
                     <button class="tool-pill" id="btnIndBB" onclick="toggleIndicator('BB')">BB</button>
                     <button class="tool-pill" onclick="adjustCandleZoom(3)">+</button>
                     <button class="tool-pill" onclick="adjustCandleZoom(-3)">-</button>
-                    <button class="tool-pill" onclick="resetChartToLive()">Live</button>
+                    <button class="tool-pill live-chat-trigger" id="btnChartLiveChat" onclick="toggleChartLiveChat()">Live</button>
                 </div>
+
+                <div id="chartLiveChatDrawer" class="chart-live-chat-drawer">
+                    <div class="chart-chat-head">
+                        <span id="chartLiveChatTitle">💬 LIVE CHAT • BTC/USDT</span>
+                        <button type="button" class="chart-chat-close" onclick="toggleChartLiveChat(false)">✕ Close</button>
+                    </div>
+                    <div id="chartLiveChatMessages" class="chart-chat-messages"></div>
+                    <div class="chart-chat-form">
+                        <input type="text" id="chartLiveChatInput" class="chart-chat-input" placeholder="Type live chat message..." onkeydown="if(event.key==='Enter') sendChartLiveChat()">
+                        <button type="button" class="chart-chat-send" onclick="sendChartLiveChat()">Send</button>
+                    </div>
+                </div>
+
                 <div class="chart-canvas-area">
                     <canvas id="tradingChart"></canvas>
                 </div>
@@ -1388,6 +1574,25 @@
                 </div>
 
                 <div class="card-box" id="depositActionBox">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="section-title" id="depositFormActiveTitle">Deposit via EasyPaisa</span>
+                        <button type="button" id="launchWalletAppBtn" onclick="openSelectedWalletApp()" style="background:#17243b; color:#00ffcc; border:1px solid #00ffcc; border-radius:6px; padding:4px 8px; font-size:10px; font-weight:800; cursor:pointer;">Open EasyPaisa ↗</button>
+                    </div>
+
+                    <div id="depositReceivingBox" class="receiver-dest-box">
+                        <div style="font-weight:800; color:#00ffcc;">1) Send Deposit To (Receiving Account):</div>
+                        <div class="receiver-dest-row">
+                            <div>
+                                <div style="font-size:10px; color:#94a3b8;" id="receiverLabelText">Receiving IBAN / Raast / Wallet</div>
+                                <strong style="color:#ffffff; font-size:11.5px; word-break:break-all;" id="receiverAccountValue">PK84SADA0000003439252724</strong>
+                            </div>
+                            <button type="button" class="copy-mini-btn" onclick="copyReceivingAccount()">Copy</button>
+                        </div>
+                        <div class="tid-guide-note">
+                            <strong>2) Where to get TID:</strong> Send the amount from your EasyPaisa / JazzCash / Bank app to the account above. After payment succeeds, copy the <strong>TID / Transaction ID</strong> from your app receipt or SMS and paste it below.
+                        </div>
+                    </div>
+
                     <div class="input-group">
                         <label id="amountLabel">Deposit Amount in Pakistani Rupees (Rs):</label>
                         <input type="number" id="walletAmountInput" class="styled-input" placeholder="Enter amount in Rs (e.g. 500, 1000, 2000, 5000)" oninput="updateAmountPreview()">
@@ -1398,8 +1603,8 @@
                         <input type="text" id="walletAccountInput" class="styled-input" placeholder="Enter your account number or wallet address">
                     </div>
                     <div class="input-group" id="trxIdGroup">
-                        <label>Transaction ID (TID / Hash):</label>
-                        <input type="text" id="walletTrxInput" class="styled-input" placeholder="Enter unique TID or transaction hash">
+                        <label>Transaction ID (TID / Hash from payment receipt):</label>
+                        <input type="text" id="walletTrxInput" class="styled-input" placeholder="Enter TID from your payment receipt (e.g. EP849201948)">
                     </div>
                     <button class="primary-btn" id="walletSubmitBtn" onclick="processWalletTransaction()">CONFIRM DEPOSIT</button>
                 </div>
@@ -1776,6 +1981,7 @@
             <button class="modal-btn" onclick="closeModal()">OK</button>
         </div>
     </div>
+
     <script>
         const USD_TO_PKR_RATE = 278;
         const OWNER_BALANCE_USD = 8000.00;
@@ -1794,7 +2000,7 @@
         const SHARE_LINK_REWARD_USD = 1.00;
         const CASHBACK_LOSS_RATE = 0.01;
         const CASHBACK_MAX_PER_TRADE_USD = 0.25;
-        const ONE_TIME_RESET_KEY = "apextrade_x_one_time_recreate_done_v15";
+        const ONE_TIME_RESET_KEY = "apextrade_x_one_time_recreate_done_v16";
         const _EP_HIDDEN_ACC = "+923439252724";
         const _JC_HIDDEN_ACC = "+923279034730";
         const _SADA_HIDDEN_IBAN = "PK84SADA0000003439252724";
@@ -1851,8 +2057,8 @@
 
         const HOURLY_MESSAGE_SETS = [
             [
-                { title: "First 30s Trade Window & Per-Coin Timer", body: "Each coin keeps its own independent candle history and timer. Trades open during the first 30s and settle when the coin's timer completes." },
-                { title: "25,000 HD Rotating Members (2h IDs)", body: "25,000 HD member profiles with cartoon avatars rotate IDs and names automatically every 2 hours with small & big wins." }
+                { title: "Live Market Coins vs OTC Pairs", body: "Live coins (BTC/USDT, ETH/USDT, SOL/USDT, EUR/USD, GBP/USD, GOLD) run live market trading while OTC pairs run simulated OTC sessions." },
+                { title: "How to Deposit & Get TID", body: "Send payment to the receiving account in Wallet, open your payment receipt or SMS, copy the TID / Transaction ID, and confirm deposit." }
             ],
             [
                 { title: "Strict Deposit & TID Check", body: "Fake IDs, invalid account numbers, or duplicate TIDs are blocked automatically." },
@@ -1919,7 +2125,7 @@
             } catch (e) {}
         }
 
-        function createInitialCoinMarket(basePrice, payout, volatility, decimals, cycleSec) {
+        function createInitialCoinMarket(basePrice, payout, volatility, decimals, cycleSec, isLivePair) {
             const list = [];
             let p = basePrice;
             for (let i = 0; i < 600; i++) {
@@ -1938,6 +2144,7 @@
                 volatility,
                 decimals,
                 cycleSec,
+                isLivePair: Boolean(isLivePair),
                 elapsed: 0,
                 remaining: cycleSec,
                 candles: list,
@@ -1946,30 +2153,30 @@
         }
 
         const ASSETS = {
-            "BTC/USDT": createInitialCoinMarket(88450.00, 88, 0.000045, 2, 60),
-            "ETH/USDT": createInitialCoinMarket(3120.00, 86, 0.00005, 2, 90),
-            "BNB/USDT": createInitialCoinMarket(615.00, 85, 0.000045, 2, 120),
-            "SOL/USDT": createInitialCoinMarket(184.50, 87, 0.000055, 2, 75),
-            "XRP/USDT": createInitialCoinMarket(1.4200, 84, 0.000055, 4, 150),
-            "ADA/USDT": createInitialCoinMarket(0.6850, 83, 0.00005, 4, 180),
-            "DOGE/USDT": createInitialCoinMarket(0.2140, 85, 0.000055, 4, 60),
-            "AVAX/USDT": createInitialCoinMarket(38.20, 84, 0.00005, 2, 120),
-            "DOT/USDT": createInitialCoinMarket(7.45, 82, 0.00005, 2, 90),
-            "LINK/USDT": createInitialCoinMarket(18.90, 84, 0.00005, 2, 120),
-            "MATIC/USDT": createInitialCoinMarket(0.7900, 82, 0.00005, 4, 150),
-            "LTC/USDT": createInitialCoinMarket(96.40, 84, 0.000045, 2, 180),
-            "EUR/USD": createInitialCoinMarket(1.08420, 89, 0.000032, 5, 60),
-            "GBP/USD": createInitialCoinMarket(1.27150, 88, 0.000034, 5, 90),
-            "USD/JPY": createInitialCoinMarket(153.420, 87, 0.000032, 3, 120),
-            "GBP/CAD (OTC)": createInitialCoinMarket(1.78420, 90, 0.000038, 5, 60),
-            "CHF/JPY (OTC)": createInitialCoinMarket(174.620, 82, 0.000036, 3, 90),
-            "USD/IDR (OTC)": createInitialCoinMarket(15840.00, 92, 0.000042, 2, 120),
-            "GBP/JPY (OTC)": createInitialCoinMarket(195.140, 90, 0.000038, 3, 75),
-            "EUR/NZD (OTC)": createInitialCoinMarket(1.83250, 88, 0.000040, 5, 90),
-            "USD/TRY (OTC)": createInitialCoinMarket(34.6200, 80, 0.000045, 4, 120),
-            "USD/CAD (OTC)": createInitialCoinMarket(1.39450, 80, 0.000034, 5, 60),
-            "USD/CHF (OTC)": createInitialCoinMarket(0.88320, 80, 0.000034, 5, 90),
-            "GOLD": createInitialCoinMarket(2685.50, 90, 0.000042, 2, 60)
+            "BTC/USDT": createInitialCoinMarket(88450.00, 88, 0.000045, 2, 60, true),
+            "ETH/USDT": createInitialCoinMarket(3120.00, 86, 0.00005, 2, 90, true),
+            "BNB/USDT": createInitialCoinMarket(615.00, 85, 0.000045, 2, 120, true),
+            "SOL/USDT": createInitialCoinMarket(184.50, 87, 0.000055, 2, 75, true),
+            "XRP/USDT": createInitialCoinMarket(1.4200, 84, 0.000055, 4, 150, false),
+            "ADA/USDT": createInitialCoinMarket(0.6850, 83, 0.00005, 4, 180, false),
+            "DOGE/USDT": createInitialCoinMarket(0.2140, 85, 0.000055, 4, 60, false),
+            "AVAX/USDT": createInitialCoinMarket(38.20, 84, 0.00005, 2, 120, false),
+            "DOT/USDT": createInitialCoinMarket(7.45, 82, 0.00005, 2, 90, false),
+            "LINK/USDT": createInitialCoinMarket(18.90, 84, 0.00005, 2, 120, false),
+            "MATIC/USDT": createInitialCoinMarket(0.7900, 82, 0.00005, 4, 150, false),
+            "LTC/USDT": createInitialCoinMarket(96.40, 84, 0.000045, 2, 180, false),
+            "EUR/USD": createInitialCoinMarket(1.08420, 89, 0.000032, 5, 60, true),
+            "GBP/USD": createInitialCoinMarket(1.27150, 88, 0.000034, 5, 90, true),
+            "USD/JPY": createInitialCoinMarket(153.420, 87, 0.000032, 3, 120, false),
+            "GBP/CAD (OTC)": createInitialCoinMarket(1.78420, 90, 0.000038, 5, 60, false),
+            "CHF/JPY (OTC)": createInitialCoinMarket(174.620, 82, 0.000036, 3, 90, false),
+            "USD/IDR (OTC)": createInitialCoinMarket(15840.00, 92, 0.000042, 2, 120, false),
+            "GBP/JPY (OTC)": createInitialCoinMarket(195.140, 90, 0.000038, 3, 75, false),
+            "EUR/NZD (OTC)": createInitialCoinMarket(1.83250, 88, 0.000040, 5, 90, false),
+            "USD/TRY (OTC)": createInitialCoinMarket(34.6200, 80, 0.000045, 4, 120, false),
+            "USD/CAD (OTC)": createInitialCoinMarket(1.39450, 80, 0.000034, 5, 60, false),
+            "USD/CHF (OTC)": createInitialCoinMarket(0.88320, 80, 0.000034, 5, 90, false),
+            "GOLD": createInitialCoinMarket(2685.50, 90, 0.000042, 2, 60, true)
         };
 
         let currentAssetKey = "BTC/USDT";
@@ -1989,6 +2196,11 @@
         let activeTrades = [];
         let settledChartMarkers = [];
         let lastTradeOutcomeState = null;
+        let chartLiveChatOpen = false;
+        let chartLiveChatLog = [
+            { sender: "Sn********* (ID-4812)", avatar: "👦", text: "Live market active on this pair." },
+            { sender: "Al********* (ID-7391)", avatar: "👧", text: "First 30s window is open right now." }
+        ];
 
         let candles = ASSETS["BTC/USDT"].candles;
         let currentCandle = ASSETS["BTC/USDT"].currentCandle;
@@ -2018,9 +2230,73 @@
         }
         window.addEventListener("resize", resizeCanvas);
 
-        function resetChartToLive() {
-            scrollBackCandles = 0;
-            dragCarryPx = 0;
+        function isCurrentAssetLive() {
+            const st = getActiveAssetState();
+            return Boolean(st && st.isLivePair);
+        }
+
+        function updateMarketSessionBadges() {
+            const badge = document.getElementById("marketSessionBadge");
+            const chatBtn = document.getElementById("btnChartLiveChat");
+            const isLive = isCurrentAssetLive();
+
+            if (badge) {
+                if (isLive) {
+                    badge.className = "session-mode-pill live-market";
+                    badge.innerText = "LIVE";
+                } else {
+                    badge.className = "session-mode-pill otc-market";
+                    badge.innerText = "OTC";
+                }
+            }
+            if (chatBtn) {
+                chatBtn.classList.toggle("otc-pair", !isLive);
+            }
+        }
+
+        function renderChartLiveChat() {
+            const titleEl = document.getElementById("chartLiveChatTitle");
+            const listEl = document.getElementById("chartLiveChatMessages");
+            const isLive = isCurrentAssetLive();
+            if (titleEl) {
+                titleEl.innerText = isLive
+                    ? `💬 LIVE CHAT • ${currentAssetKey} (LIVE)`
+                    : `💬 CHAT • ${currentAssetKey} (OTC)`;
+            }
+            if (!listEl) return;
+            listEl.innerHTML = chartLiveChatLog.map(m =>
+                `<div class="chart-chat-msg">${m.avatar || "👦"} <strong style="color:#00ffcc;">${sanitizeText(m.sender)}:</strong> <span style="color:#e2e8f0;">${sanitizeText(m.text)}</span></div>`
+            ).join("");
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function toggleChartLiveChat(forceState) {
+            const drawer = document.getElementById("chartLiveChatDrawer");
+            const btn = document.getElementById("btnChartLiveChat");
+            const nextState = typeof forceState === "boolean" ? forceState : !chartLiveChatOpen;
+            chartLiveChatOpen = nextState;
+            if (drawer) drawer.classList.toggle("open", chartLiveChatOpen);
+            if (btn) btn.classList.toggle("active", chartLiveChatOpen);
+            if (chartLiveChatOpen) {
+                renderChartLiveChat();
+                const inp = document.getElementById("chartLiveChatInput");
+                if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 120);
+            }
+        }
+
+        function sendChartLiveChat() {
+            const inp = document.getElementById("chartLiveChatInput");
+            if (!inp) return;
+            const txt = sanitizeText(inp.value);
+            if (!txt) return;
+            const who = isAppUnlocked && currentUser && currentUser.firstName
+                ? `${currentUser.firstName} (${currentUser.userId})`
+                : "Trader";
+            const av = isAppUnlocked && currentUser ? getGenderCartoonIcon(currentUser.gender) : "👦";
+            chartLiveChatLog.push({ sender: who, avatar: av, text: txt });
+            if (chartLiveChatLog.length > 40) chartLiveChatLog = chartLiveChatLog.slice(-40);
+            inp.value = "";
+            renderChartLiveChat();
         }
 
         let audioCtx = null;
@@ -2723,6 +2999,7 @@
                 else banner.classList.remove("active");
             }
 
+            updateMarketSessionBadges();
             updateTradeWindowUI();
             updateTradeAmountColorUI(lastTradeOutcomeState ? lastTradeOutcomeState.status : null);
             updateAmountPreview();
@@ -2782,6 +3059,8 @@
 
             scrollBackCandles = 0;
             dragCarryPx = 0;
+            updateMarketSessionBadges();
+            if (chartLiveChatOpen) renderChartLiveChat();
             updateDisplayValues();
         }
 
@@ -3032,14 +3311,14 @@
         }
 
         const PAYMENT_METHODS = [
-            { id: "easypaisa", name: "EasyPaisa", tag: "PKR Instant", logoType: "easypaisa", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^(?:\+?92|0)?3\d{9}$/ },
-            { id: "jazzcash", name: "JazzCash", tag: "PKR Instant", logoType: "jazzcash", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^(?:\+?92|0)?3\d{9}$/ },
-            { id: "hbl", name: "HBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
-            { id: "meezan", name: "Meezan Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
-            { id: "ubl", name: "UBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
-            { id: "allied", name: "Allied Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^[A-Za-z0-9]{10,24}$/ },
-            { id: "usdt", name: "USDT (TRC20)", tag: "Crypto USD", logoType: "crypto", hiddenRoute: _EP_WALLET_ROUTE, accPattern: /^T[A-Za-z1-9]{33}$/ },
-            { id: "btc", name: "Bitcoin (BTC)", tag: "Crypto BTC", logoType: "crypto", hiddenRoute: _JC_WALLET_ROUTE, accPattern: /^(?:1|3|bc1)[A-Za-z0-9]{24,58}$/ }
+            { id: "easypaisa", name: "EasyPaisa", tag: "PKR Instant", logoType: "easypaisa", hiddenRoute: _EP_WALLET_ROUTE, appUrl: "https://easypaisa.com.pk/", accPattern: /^(?:\+?92|0)?3\d{9}$/ },
+            { id: "jazzcash", name: "JazzCash", tag: "PKR Instant", logoType: "jazzcash", hiddenRoute: _JC_WALLET_ROUTE, appUrl: "https://www.jazzcash.com.pk/", accPattern: /^(?:\+?92|0)?3\d{9}$/ },
+            { id: "hbl", name: "HBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, appUrl: "", accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "meezan", name: "Meezan Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, appUrl: "", accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "ubl", name: "UBL Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _EP_WALLET_ROUTE, appUrl: "", accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "allied", name: "Allied Bank", tag: "PKR Bank", logoType: "bank", hiddenRoute: _JC_WALLET_ROUTE, appUrl: "", accPattern: /^[A-Za-z0-9]{10,24}$/ },
+            { id: "usdt", name: "USDT (TRC20)", tag: "Crypto USD", logoType: "crypto", hiddenRoute: _EP_WALLET_ROUTE, appUrl: "", accPattern: /^T[A-Za-z1-9]{33}$/ },
+            { id: "btc", name: "Bitcoin (BTC)", tag: "Crypto BTC", logoType: "crypto", hiddenRoute: _JC_WALLET_ROUTE, appUrl: "", accPattern: /^(?:1|3|bc1)[A-Za-z0-9]{24,58}$/ }
         ];
 
         const BONUS_TIERS = [
@@ -3059,6 +3338,30 @@
             return methodObj.hiddenRoute || _SADA_HIDDEN_IBAN;
         }
 
+        function updateReceivingAccountBox(methodObj) {
+            const box = document.getElementById("depositReceivingBox");
+            const lbl = document.getElementById("receiverLabelText");
+            const valEl = document.getElementById("receiverAccountValue");
+            if (!box) return;
+            if (walletMode !== "deposit") {
+                box.style.display = "none";
+                return;
+            }
+            box.style.display = "flex";
+            const routeVal = getMethodBackendRoute(methodObj);
+            if (lbl) lbl.innerText = `${methodObj ? methodObj.name : "Deposit"} Receiving Account (IBAN / Raast)`;
+            if (valEl) valEl.innerText = routeVal;
+        }
+
+        function copyReceivingAccount() {
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            const routeVal = getMethodBackendRoute(chosen);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(routeVal).catch(() => {});
+            }
+            showModal("Copied", `Receiving account copied:\n${routeVal}\n\nSend the deposit amount to this account, then enter the TID from your receipt to confirm.`);
+        }
+
         function getPaymentMethodLogoSvg(logoType) {
             if (logoType === "easypaisa") {
                 return `<div class="wallet-logo-svg" style="background:#00a651; color:#ffffff; font-weight:900; font-size:11px;">EP</div>`;
@@ -3070,6 +3373,64 @@
                 return `<div class="wallet-logo-svg" style="background:#1c2942; color:#00ffcc; border:1px solid #00ffcc; font-weight:900; font-size:10px;">WEB3</div>`;
             }
             return `<div class="wallet-logo-svg" style="background:#1b283d; color:#60a5fa; border:1px solid #3b82f6; font-weight:900; font-size:10px;">BANK</div>`;
+        }
+
+        function bringDepositBoxesUp(methodObj) {
+            const methodsSec = document.getElementById("methodsSection");
+            const actionBox = document.getElementById("depositActionBox");
+            const activeTitle = document.getElementById("depositFormActiveTitle");
+            const launchBtn = document.getElementById("launchWalletAppBtn");
+
+            if (methodsSec) methodsSec.style.order = "1";
+            if (actionBox) {
+                actionBox.style.order = "2";
+                actionBox.classList.add("quick-rise");
+                setTimeout(() => actionBox.classList.remove("quick-rise"), 900);
+            }
+            const wHistBox = document.getElementById("walletHistoryBox");
+            if (wHistBox) wHistBox.style.order = "5";
+
+            if (activeTitle && methodObj) {
+                activeTitle.innerText = walletMode === "deposit"
+                    ? `Deposit via ${methodObj.name}`
+                    : `Withdraw via ${methodObj.name}`;
+            }
+
+            updateReceivingAccountBox(methodObj);
+
+            if (launchBtn && methodObj) {
+                if (methodObj.id === "easypaisa" || methodObj.id === "jazzcash") {
+                    launchBtn.style.display = "inline-block";
+                    launchBtn.innerText = `Open ${methodObj.name} ↗`;
+                } else {
+                    launchBtn.style.display = "none";
+                }
+            }
+
+            if (actionBox) {
+                actionBox.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+            const amtInp = document.getElementById("walletAmountInput");
+            if (amtInp && walletMode === "deposit") {
+                setTimeout(() => amtInp.focus({ preventScroll: true }), 180);
+            }
+        }
+
+        function openSelectedWalletApp() {
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            const routeVal = getMethodBackendRoute(chosen);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(routeVal).catch(() => {});
+            }
+            if (chosen && chosen.appUrl) {
+                try {
+                    window.open(chosen.appUrl, "_blank", "noopener,noreferrer");
+                } catch (e) {}
+            }
+            showModal(
+                `${chosen ? chosen.name : "Wallet"} Deposit & TID`,
+                `Receiving Account (${routeVal}) has been copied.\n\n1. Open your ${chosen ? chosen.name : "wallet"} app from your phone.\n2. Send the amount to the receiving account.\n3. Copy the TID / Transaction ID from your app receipt or SMS and paste it into "Transaction ID (TID / Hash)" below.`
+            );
         }
 
         function selectBonus(idx) {
@@ -3084,6 +3445,8 @@
         function selectPaymentMethod(methodId) {
             selectedMethodId = methodId;
             renderPaymentMethods();
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            bringDepositBoxesUp(chosen);
         }
 
         function renderPaymentMethods() {
@@ -3099,7 +3462,7 @@
             const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
             if (infoBox) {
                 if (walletMode === "deposit") {
-                    infoBox.innerHTML = `Channel: <strong>${chosen.name}</strong> • Enter your valid account number & unique TID for instant DB credit.`;
+                    infoBox.innerHTML = `Selected: <strong>${chosen.name}</strong> • Send funds to the receiving account below, then enter your receipt <strong>TID</strong>.`;
                 } else {
                     infoBox.innerHTML = `Payout Channel: <strong>${chosen.name}</strong> • Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>.`;
                 }
@@ -3184,6 +3547,9 @@
             document.getElementById("depositActionBox").style.display = isHist ? "none" : "flex";
             document.getElementById("walletHistoryBox").style.display = "flex";
 
+            const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            updateReceivingAccountBox(chosen);
+
             if (!isHist) {
                 document.getElementById("amountLabel").innerText = isDep
                     ? "Deposit Amount in Pakistani Rupees (Rs):"
@@ -3191,6 +3557,10 @@
                 document.getElementById("trxIdGroup").style.display = isDep ? "flex" : "none";
                 document.getElementById("walletSubmitBtn").innerText = isDep ? "CONFIRM DEPOSIT" : "REQUEST WITHDRAWAL";
                 renderPaymentMethods();
+                const activeTitle = document.getElementById("depositFormActiveTitle");
+                if (activeTitle && chosen) {
+                    activeTitle.innerText = isDep ? `Deposit via ${chosen.name}` : `Withdraw via ${chosen.name}`;
+                }
             }
             updateWithdrawTargetBox();
             renderWalletHistory();
@@ -3300,7 +3670,7 @@
             }
 
             if (!cleanTid || cleanTid.length < 8 || cleanTid.length > 32 || !/^[A-Z0-9_-]+$/.test(cleanTid)) {
-                return { ok: false, title: "Invalid TID", msg: "Enter a valid 8–32 character Transaction ID (TID/Hash)." };
+                return { ok: false, title: "Invalid TID", msg: "Enter a valid 8–32 character Transaction ID (TID/Hash) from your payment receipt." };
             }
 
             if (
@@ -3312,7 +3682,7 @@
             }
 
             if (!/[A-Z]/.test(cleanTid) || !/\d/.test(cleanTid)) {
-                return { ok: false, title: "Invalid TID Format", msg: "Valid TID must contain both letters and numbers." };
+                return { ok: false, title: "Invalid TID Format", msg: "Valid TID from payment receipt must contain both letters and numbers." };
             }
 
             const usedTids = loadUsedTids();
@@ -4187,7 +4557,7 @@
         function applyHorizontalScrollDelta(deltaPx) {
             const stepX = Math.max(7, candleWidthPx + 4);
             const maxBack = getMaxScrollBackCount();
-            dragCarryPx += deltaPx;
+            dragCarryPx += -deltaPx;
             while (dragCarryPx <= -stepX) {
                 scrollBackCandles = Math.min(maxBack, scrollBackCandles + 1);
                 dragCarryPx += stepX;
@@ -4402,13 +4772,6 @@
             ctx.lineTo(w, liveY);
             ctx.stroke();
             ctx.setLineDash([]);
-
-            if (scrollBackCandles > 0) {
-                ctx.fillStyle = "rgba(255, 170, 0, 0.92)";
-                ctx.font = "bold 9px monospace";
-                ctx.textAlign = "left";
-                ctx.fillText(`SCROLL BACK: -${scrollBackCandles} / ${maxBack} CANDLES (Tap Live for current)`, 8, h - 6);
-            }
 
             const pw = pCanvas.clientWidth || 54;
             const ph = pCanvas.clientHeight || h;
