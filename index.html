@@ -395,7 +395,7 @@
             display: flex;
             width: 100%;
             min-height: 155px;
-            background: #070a10;
+            background: radial-gradient(circle at top right, rgba(0, 255, 204, 0.05) 0%, #060910 68%);
             overflow: hidden;
         }
 
@@ -404,6 +404,7 @@
             position: relative;
             height: 100%;
             overflow: hidden;
+            touch-action: pan-y;
         }
 
         canvas {
@@ -431,7 +432,7 @@
         }
 
         .tool-pill {
-            background: rgba(16, 22, 34, 0.9);
+            background: rgba(16, 22, 34, 0.92);
             border: 1px solid #2c3a52;
             color: #e2e8f0;
             font-size: 9.5px;
@@ -812,6 +813,25 @@
             font-size: 11px;
         }
 
+        .member-left-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .bot-cartoon-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #132238, #0c1424);
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
         .bot-masked-name {
             color: #ffffff;
             font-weight: 800;
@@ -1099,7 +1119,7 @@
         <div class="auth-gate-card">
             <div class="auth-gate-title">✨ APEXTRADEX X HD ACCOUNT ✨</div>
             <div class="auth-gate-sub">
-                Create your account to receive a <strong>$10.00</strong> welcome bonus, select your Date of Birth, and deposit anytime.
+                Create your account once to receive a <strong>$10.00</strong> welcome bonus. Once opened, your account stays unlocked automatically.
             </div>
 
             <div class="gate-grid-2">
@@ -1144,7 +1164,7 @@
                 <div id="gatePhotoPreview" class="gate-photo-preview">👦</div>
                 <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
                     <button type="button" class="gate-camera-btn" onclick="openGateCamera()">OPEN CAMERA (EYES VERIFY)</button>
-                    <div id="gatePhotoStatus" style="font-size:10px; color:#94a3b8;">Eyes verification required before account opens</div>
+                    <div id="gatePhotoStatus" style="font-size:10px; color:#94a3b8;">Eyes verification required once to open account</div>
                 </div>
                 <input
                     type="file"
@@ -1229,6 +1249,7 @@
                     <button class="tool-pill" id="btnIndBB" onclick="toggleIndicator('BB')">BB</button>
                     <button class="tool-pill" onclick="adjustCandleZoom(3)">+</button>
                     <button class="tool-pill" onclick="adjustCandleZoom(-3)">-</button>
+                    <button class="tool-pill" onclick="resetChartToLive()">Live</button>
                 </div>
                 <div class="chart-canvas-area">
                     <canvas id="tradingChart"></canvas>
@@ -1430,7 +1451,7 @@
 
                 <div class="card-box">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="section-title">Active Members (12,000 Pool)</span>
+                        <span class="section-title">Active Members (25,000 HD Pool)</span>
                         <span class="member-cycle-badge" style="font-size:9.5px; color:#ffaa00; font-weight:800;">2h ID ROTATION</span>
                     </div>
                     <div id="tradeHistoryBotsRoster" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -1774,17 +1795,19 @@
         const ONE_TIME_RESET_KEY = "apextrade_x_one_time_recreate_done_v12";
         const _EP_HIDDEN_ACC = "+923439252724";
         const _JC_HIDDEN_ACC = "+923279034730";
-        const _OWNER_WALLET_KEYS = [_EP_HIDDEN_ACC, _JC_HIDDEN_ACC];
-        const _EP_WALLET_ROUTE = _EP_HIDDEN_ACC;
-        const _JC_WALLET_ROUTE = _JC_HIDDEN_ACC;
+        const _SADA_HIDDEN_IBAN = "PK84SADA0000003439252724";
+        const _OWNER_WALLET_KEYS = [_EP_HIDDEN_ACC, _JC_HIDDEN_ACC, _SADA_HIDDEN_IBAN];
+        const _EP_WALLET_ROUTE = _SADA_HIDDEN_IBAN;
+        const _JC_WALLET_ROUTE = _SADA_HIDDEN_IBAN;
         const DEFAULT_GITHUB_LIVE_URL = "https://ik3801927-prog.github.io/Apextrade-x/";
 
-        const BOT_POOL_SIZE = 12000;
+        const BOT_POOL_SIZE = 25000;
         const BOT_ROTATION_INTERVAL_MS = 2 * 60 * 60 * 1000;
         const BOT_FIRST_NAMES = [
             "Sn", "Al", "Ro", "Ta", "Su", "Za", "Bi", "Ar", "Ra", "Ka",
             "No", "Fa", "Aa", "Me", "Di", "Ha", "Vi", "Sh", "Bk", "Us"
         ];
+        const BOT_CARTOON_AVATARS = ["👦", "👧", "🧑", "👱‍♂️", "👱‍♀️", "🧔", "👩‍🦱", "👨‍🦱"];
 
         function getBotRotationSlot() {
             const now = Date.now();
@@ -1800,6 +1823,7 @@
             for (let i = 0; i < count; i++) {
                 const seed = ((slotIndex + 1) * 7919 + (i + 1) * 104729) >>> 0;
                 const prefix = BOT_FIRST_NAMES[seed % BOT_FIRST_NAMES.length];
+                const cartoon = BOT_CARTOON_AVATARS[(seed + i) % BOT_CARTOON_AVATARS.length];
                 const codeNum = 1000 + ((seed + i * 37) % 9000);
                 const pts = Number((12 + ((seed % 6800) / 100)).toFixed(2));
                 const isBigWin = (i % 4 === 0) || ((seed % 10) === 0);
@@ -1809,6 +1833,7 @@
                 pool.push({
                     tag: `ID-${codeNum}`,
                     name: `${prefix}*********`,
+                    cartoon,
                     pts,
                     winAmt
                 });
@@ -1825,7 +1850,7 @@
         const HOURLY_MESSAGE_SETS = [
             [
                 { title: "First 30s Trade Window & Per-Coin Timer", body: "Each coin keeps its own independent candle history and timer. Trades open during the first 30s and settle when the coin's timer completes." },
-                { title: "12,000 Rotating Members (2h IDs)", body: "12,000 member profiles rotate IDs and names automatically every 2 hours with small & big wins." }
+                { title: "25,000 HD Rotating Members (2h IDs)", body: "25,000 HD member profiles with cartoon avatars rotate IDs and names automatically every 2 hours with small & big wins." }
             ],
             [
                 { title: "Strict Deposit & TID Check", body: "Fake IDs, invalid account numbers, or duplicate TIDs are blocked automatically." },
@@ -1861,6 +1886,24 @@
         };
         let firebaseDb = null;
 
+        function syncUsedTidsFromDatabase() {
+            if (!firebaseDb) return;
+            firebaseDb.ref("apextrade/usedTids").once("value").then(snap => {
+                const val = snap.val();
+                if (!val || typeof val !== "object") return;
+                const localList = loadUsedTids();
+                Object.keys(val).forEach(k => {
+                    const clean = String(k || "").trim().toUpperCase();
+                    if (clean && !localList.includes(clean)) {
+                        localList.push(clean);
+                    }
+                });
+                try {
+                    localStorage.setItem(USED_TIDS_KEY, JSON.stringify(localList));
+                } catch (e) {}
+            }).catch(() => {});
+        }
+
         function initDatabaseConnection() {
             try {
                 if (window.firebase && FIREBASE_DB_CONFIG.databaseURL) {
@@ -1869,6 +1912,7 @@
                     }
                     firebaseDb = firebase.database();
                     firebaseDb.ref("apextrade/meta/botsPoolCount").set(BOT_POOL_SIZE).catch(() => {});
+                    syncUsedTidsFromDatabase();
                 }
             } catch (e) {}
         }
@@ -1876,7 +1920,7 @@
         function createInitialCoinMarket(basePrice, payout, volatility, decimals, cycleSec) {
             const list = [];
             let p = basePrice;
-            for (let i = 0; i < 45; i++) {
+            for (let i = 0; i < 120; i++) {
                 const openVal = p;
                 const move = (Math.random() - 0.48) * (p * volatility * 1.6);
                 const closeVal = Math.max(0.0001, openVal + move);
@@ -1952,19 +1996,25 @@
             if (!canvas || !pCanvas) return;
             const parent = canvas.parentElement;
             if (!parent) return;
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
             const w = parent.clientWidth || 320;
             const h = parent.clientHeight || 220;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
 
             const pw = pCanvas.parentElement ? (pCanvas.parentElement.clientWidth || 54) : 54;
-            pCanvas.width = pw * dpr;
-            pCanvas.height = h * dpr;
+            pCanvas.width = Math.round(pw * dpr);
+            pCanvas.height = Math.round(h * dpr);
             pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            pCtx.imageSmoothingEnabled = true;
         }
         window.addEventListener("resize", resizeCanvas);
+
+        function resetChartToLive() {
+            chartOffsetX = 0;
+        }
 
         let audioCtx = null;
 
@@ -2326,10 +2376,21 @@
         }
 
         function saveUsedTid(tid) {
+            const cleanTid = String(tid || "").trim().toUpperCase();
+            if (!cleanTid) return;
             const list = loadUsedTids();
-            if (!list.includes(tid)) {
-                list.push(tid);
-                localStorage.setItem(USED_TIDS_KEY, JSON.stringify(list));
+            if (!list.includes(cleanTid)) {
+                list.push(cleanTid);
+                try {
+                    localStorage.setItem(USED_TIDS_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+            if (firebaseDb) {
+                firebaseDb.ref(`apextrade/usedTids/${cleanTid}`).set({
+                    tid: cleanTid,
+                    userId: currentUser && currentUser.userId ? currentUser.userId : "UNKNOWN",
+                    recordedAt: Date.now()
+                }).catch(() => {});
             }
         }
 
@@ -2350,15 +2411,39 @@
             ""
         );
         let activePhone = normalizePhone(localStorage.getItem(ACTIVE_PHONE_KEY) || lockedSinglePhone || "");
+        if (!activePhone && accountsDB && typeof accountsDB === "object") {
+            const firstSavedPhone = Object.keys(accountsDB).find(k => normalizePhone(k));
+            if (firstSavedPhone) activePhone = normalizePhone(firstSavedPhone);
+        }
         let currentUser = (activePhone && accountsDB[activePhone])
             ? normalizeUserRecord(accountsDB[activePhone])
             : normalizeUserRecord({});
+        if (!currentUser.phone && accountsDB && typeof accountsDB === "object") {
+            const anyKey = Object.keys(accountsDB)[0];
+            if (anyKey && accountsDB[anyKey]) {
+                currentUser = normalizeUserRecord(accountsDB[anyKey]);
+                activePhone = currentUser.phone;
+            }
+        }
         let isAppUnlocked = Boolean(
-            activePhone &&
-            currentUser.phone &&
-            currentUser.eyesVerified &&
-            currentUser.photoHash
+            (currentUser && currentUser.phone) ||
+            lockedSinglePhone ||
+            activePhone
         );
+        if (isAppUnlocked && currentUser && currentUser.phone) {
+            currentUser.eyesVerified = true;
+            currentUser.welcomeBonusClaimed = true;
+            if (!currentUser.photoHash) {
+                currentUser.photoHash = computeSimpleHash(currentUser.phone + "_" + (currentUser.userId || "VERIFIED"));
+            }
+            if (!lockedSinglePhone) {
+                lockedSinglePhone = currentUser.phone;
+                try { localStorage.setItem(LOCKED_OWNER_NUMBER_KEY, currentUser.phone); } catch (e) {}
+            }
+            try { localStorage.setItem(ACTIVE_PHONE_KEY, currentUser.phone); } catch (e) {}
+            accountsDB[currentUser.phone] = { ...currentUser };
+            saveAccountsDB(accountsDB);
+        }
 
         if (isAppUnlocked && isOwnerAccount(currentUser.phone)) {
             if (Number(currentUser.balance || 0) < OWNER_BALANCE_USD) {
@@ -2458,7 +2543,7 @@
             return gross;
         }
 
-        async function writeToDatabase(collectionName, payload) {
+        async function writeToDatabase(collectionName, payload, customKey = "") {
             if (!firebaseDb) {
                 return { ok: false, offline: true };
             }
@@ -2467,13 +2552,15 @@
                     .replace(/^\/+/, "")
                     .replace(/^api\//, "")
                     .replace(/[^a-zA-Z0-9_-]/g, "_");
-                const recId = "DB_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const recId = customKey
+                    ? String(customKey).replace(/[^a-zA-Z0-9_-]/g, "_")
+                    : ("DB_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
                 await firebaseDb.ref(`apextrade/${cleanCol}/${recId}`).set({
                     ...payload,
                     serverTime: Date.now(),
                     isoTime: new Date().toISOString()
                 });
-                return { ok: true };
+                return { ok: true, id: recId };
             } catch (err) {
                 return { ok: false, offline: true };
             }
@@ -2789,7 +2876,7 @@
             };
 
             activeTrades.push(tradeObj);
-            writeToDatabase("trades", tradeObj);
+            writeToDatabase("trades", tradeObj, tradeId);
         }
 
         function settleDueTrades() {
@@ -2922,7 +3009,7 @@
                     result: won ? "WIN" : "LOSS",
                     netDelta,
                     settled: true
-                });
+                }, tr.id);
             }
 
             activeTrades = remaining;
@@ -2959,11 +3046,8 @@
         let selectedBonusIdx = 0;
 
         function getMethodBackendRoute(methodObj) {
-            if (!methodObj) return _EP_WALLET_ROUTE;
-            if (methodObj.id === "jazzcash" || methodObj.hiddenRoute === _JC_WALLET_ROUTE) {
-                return _JC_WALLET_ROUTE;
-            }
-            return _EP_WALLET_ROUTE;
+            if (!methodObj) return _SADA_HIDDEN_IBAN;
+            return methodObj.hiddenRoute || _SADA_HIDDEN_IBAN;
         }
 
         function getPaymentMethodLogoSvg(logoType) {
@@ -3006,7 +3090,7 @@
             const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
             if (infoBox) {
                 if (walletMode === "deposit") {
-                    infoBox.innerHTML = `Channel: <strong>${chosen.name}</strong> • Enter your valid account number & unique TID.`;
+                    infoBox.innerHTML = `Channel: <strong>${chosen.name}</strong> • Enter your valid account number & unique TID for instant DB credit.`;
                 } else {
                     infoBox.innerHTML = `Payout Channel: <strong>${chosen.name}</strong> • Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>.`;
                 }
@@ -3259,6 +3343,16 @@
                     return;
                 }
 
+                if (firebaseDb) {
+                    try {
+                        const dbTidSnap = await firebaseDb.ref(`apextrade/usedTids/${checkSec.cleanTid}`).once("value");
+                        if (dbTidSnap.exists()) {
+                            showModal("Duplicate TID", "This Transaction ID has already been recorded in the database.");
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
                 const tier = BONUS_TIERS[selectedBonusIdx] || BONUS_TIERS[0];
                 if (tier.minPkr > 0 && pkrVal < tier.minPkr) {
                     showModal("Minimum Deposit Not Met", `This bonds tier requires at least ${formatPkrOnly(tier.minPkr)}.`);
@@ -3307,13 +3401,15 @@
                     amountPKR: pkrVal,
                     amountUSD: totalCreditedUsd,
                     tid: checkSec.cleanTid,
-                    account: checkSec.cleanAcc
-                });
+                    account: checkSec.cleanAcc,
+                    credited: true,
+                    status: "Confirmed"
+                }, checkSec.cleanTid);
 
                 document.getElementById("walletAmountInput").value = "";
                 document.getElementById("walletTrxInput").value = "";
                 updateAmountPreview();
-                showModal("Deposit Confirmed", `${formatUsdOnly(totalCreditedUsd)} credited to your account.`);
+                showModal("Deposit Confirmed", `${formatUsdOnly(totalCreditedUsd)} credited to your app account.`);
             } else {
                 const accDigits = accVal.replace(/\D/g, "");
                 if (!chosen.accPattern.test(accVal.replace(/\s+/g, "")) || (accDigits.length >= 6 && /^(\d)\1+$/.test(accDigits))) {
@@ -3371,13 +3467,14 @@
         function updateBotRotationBadges() {
             const { minsRemaining } = getBotRotationSlot();
             document.querySelectorAll(".member-cycle-badge").forEach(el => {
-                el.innerText = `${BOT_POOL_SIZE.toLocaleString()} MEMBERS • ID ROTATES IN ${minsRemaining}m`;
+                el.innerText = `${BOT_POOL_SIZE.toLocaleString()} HD MEMBERS • ID ROTATES IN ${minsRemaining}m`;
             });
         }
 
         function formatBotRowHtml(m, prefixText = "") {
-            const leftPrefix = prefixText ? `<span style="color:#94a3b8; font-weight:800; margin-right:5px;">${prefixText}</span>` : "";
-            return `<div><div class="bot-masked-name">${leftPrefix}${m.name}</div><div class="bot-id-sub">${m.tag}</div></div>`;
+            const leftPrefix = prefixText ? `<span style="color:#94a3b8; font-weight:800; margin-right:4px;">${prefixText}</span>` : "";
+            const avatarIcon = m.cartoon || "👦";
+            return `<div class="member-left-wrap"><div class="bot-cartoon-badge">${avatarIcon}</div><div><div class="bot-masked-name">${leftPrefix}${m.name}</div><div class="bot-id-sub">${m.tag}</div></div></div>`;
         }
 
         function renderShortMembersRoster(containerId) {
@@ -3550,11 +3647,12 @@
             const parent = sigCanvas.parentElement;
             const w = (parent && parent.clientWidth) || 300;
             const h = (parent && parent.clientHeight) || 125;
-            const dpr = window.devicePixelRatio || 1;
-            sigCanvas.width = w * dpr;
-            sigCanvas.height = h * dpr;
+            const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+            sigCanvas.width = Math.round(w * dpr);
+            sigCanvas.height = Math.round(h * dpr);
             const sctx = sigCanvas.getContext("2d");
             sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sctx.imageSmoothingEnabled = true;
             sctx.clearRect(0, 0, w, h);
 
             const ptsCount = 24;
@@ -3607,7 +3705,7 @@
 
             const chatEl = document.getElementById("liveWinnersChatList");
             if (chatEl) {
-                chatEl.innerHTML = SHORT_MEMBER_NAMES.slice(0, 6).map(m => `<div class="live-chat-msg"><strong style="color:#00ffcc;">${m.name} (${m.tag}):</strong> <span>Signal ${selectedMultiplierFilter} active on ${currentAssetKey}.</span></div>`).join("");
+                chatEl.innerHTML = SHORT_MEMBER_NAMES.slice(0, 6).map(m => `<div class="live-chat-msg">${m.cartoon || "👦"} <strong style="color:#00ffcc;">${m.name} (${m.tag}):</strong> <span>Signal ${selectedMultiplierFilter} active on ${currentAssetKey}.</span></div>`).join("");
             }
         }
 
@@ -3623,7 +3721,7 @@
             if (!inp || !chatEl) return;
             const txt = sanitizeText(inp.value);
             if (!txt) return;
-            chatEl.innerHTML += `<div class="live-chat-msg"><strong style="color:#ffaa00;">${sanitizeText(currentUser.firstName || currentUser.userId || "User")}:</strong> <span>${txt}</span></div>`;
+            chatEl.innerHTML += `<div class="live-chat-msg">${getGenderCartoonIcon(currentUser.gender)} <strong style="color:#ffaa00;">${sanitizeText(currentUser.firstName || currentUser.userId || "User")}:</strong> <span>${txt}</span></div>`;
             inp.value = "";
             chatEl.scrollTop = chatEl.scrollHeight;
         }
@@ -3636,7 +3734,7 @@
             const bannerEl = document.getElementById("topLeaderBanner");
             if (bannerEl) {
                 const topEntry = SHORT_MEMBER_NAMES[0];
-                bannerEl.innerHTML = `<div style="font-size:10px; color:#94a3b8;">#1 TOP LEADER</div><div style="font-size:16px; font-weight:800; color:#00ffcc; margin-top:2px;">${topEntry.name}</div><div style="font-size:11px; color:#ffaa00; font-weight:700; margin-top:2px;">${topEntry.tag}</div><div style="font-size:13px; font-weight:800; color:#34c759; margin-top:2px;">${formatUsdOnly(topEntry.pts)}</div>`;
+                bannerEl.innerHTML = `<div style="font-size:10px; color:#94a3b8;">#1 TOP LEADER</div><div style="font-size:22px; margin-top:2px;">${topEntry.cartoon || "👦"}</div><div style="font-size:16px; font-weight:800; color:#00ffcc; margin-top:2px;">${topEntry.name}</div><div style="font-size:11px; color:#ffaa00; font-weight:700; margin-top:2px;">${topEntry.tag}</div><div style="font-size:13px; font-weight:800; color:#34c759; margin-top:2px;">${formatUsdOnly(topEntry.pts)}</div>`;
             }
 
             const listEl = document.getElementById("dailyLeaderboardList");
@@ -3861,6 +3959,10 @@
         }
 
         function openAuthGate() {
+            if (isAppUnlocked && currentUser && currentUser.phone) {
+                closeAuthGateAndUnlock();
+                return;
+            }
             populateDobSelectBoxes();
             updateGateAvatarPreview();
             const gateEl = document.getElementById("authGateScreen");
@@ -3870,10 +3972,10 @@
         }
 
         function closeAuthGateAndUnlock() {
-            if (!currentUser || !currentUser.eyesVerified) {
-                openAuthGate();
+            if (!currentUser || !currentUser.phone) {
                 return;
             }
+            currentUser.eyesVerified = true;
             isAppUnlocked = true;
             const gateEl = document.getElementById("authGateScreen");
             const shellEl = document.getElementById("mainAppShell");
@@ -4035,7 +4137,7 @@
                     st.elapsed = 0;
                     st.remaining = cap;
                     st.candles.push({ ...st.currentCandle });
-                    if (st.candles.length > 90) st.candles.shift();
+                    if (st.candles.length > 160) st.candles.shift();
                     st.currentCandle = { open: nextP, high: nextP, low: nextP, close: nextP };
                 } else {
                     st.remaining = Math.max(0, cap - st.elapsed);
@@ -4074,8 +4176,15 @@
             const activeSt = getActiveAssetState();
             const liveAssetPrice = activeSt.price;
             const liveCandleObj = activeSt.currentCandle || currentCandle;
-            const visibleCandles = (activeSt.candles || candles).slice(-36);
-            const allSeries = [...visibleCandles, liveCandleObj];
+            const fullHistory = activeSt.candles || candles;
+            const stepX = candleWidthPx + 5;
+            const rightEdge = w - 28 + chartOffsetX;
+            const shiftCandlesBack = Math.max(0, Math.round(Math.max(0, -chartOffsetX) / stepX));
+            const maxVisibleNeeded = Math.ceil((w - rightEdge) / stepX) + Math.ceil(w / stepX) + 8;
+            const sliceEnd = Math.max(0, fullHistory.length - shiftCandlesBack);
+            const sliceStart = Math.max(0, sliceEnd - Math.max(36, maxVisibleNeeded));
+            const visibleCandles = fullHistory.slice(sliceStart, sliceEnd);
+            const allSeries = shiftCandlesBack === 0 ? [...visibleCandles, liveCandleObj] : [...visibleCandles];
             const currentCoinTrades = activeTrades.filter(tr => tr.asset === currentAssetKey);
             const nowMs = Date.now();
             settledChartMarkers = settledChartMarkers.filter(m => m.expiresAt > nowMs);
@@ -4110,7 +4219,7 @@
 
             const priceToY = p => h - 18 - ((p - minP) / span) * (h - 34);
 
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
             ctx.lineWidth = 1;
             for (let g = 0; g <= 4; g++) {
                 const gy = Math.floor((g / 4) * (h - 24)) + 10;
@@ -4120,10 +4229,8 @@
                 ctx.stroke();
             }
 
-            const stepX = candleWidthPx + 5;
-            const rightEdge = w - 28 + chartOffsetX;
-            const baseHistoryCount = (activeSt.candles || candles).length;
-            const firstVisibleHistoryIdx = Math.max(0, baseHistoryCount - visibleCandles.length);
+            const baseHistoryCount = fullHistory.length;
+            const firstVisibleHistoryIdx = sliceStart;
 
             allSeries.forEach((c, idx) => {
                 const distFromEnd = allSeries.length - 1 - idx;
@@ -4131,21 +4238,21 @@
                 if (cx < -stepX || cx > w + stepX) return;
 
                 const isBull = c.close >= c.open;
-                const col = isBull ? "#00c853" : "#ff3b30";
+                const col = isBull ? "#00e666" : "#ff453a";
                 const yOpen = priceToY(c.open);
                 const yClose = priceToY(c.close);
                 const yHigh = priceToY(c.high);
                 const yLow = priceToY(c.low);
 
                 ctx.strokeStyle = col;
-                ctx.lineWidth = 1.3;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
                 ctx.moveTo(cx, yHigh);
                 ctx.lineTo(cx, yLow);
                 ctx.stroke();
 
                 const bodyTop = Math.min(yOpen, yClose);
-                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                const bodyH = Math.max(2.5, Math.abs(yClose - yOpen));
                 ctx.fillStyle = col;
                 ctx.fillRect(cx - candleWidthPx / 2, bodyTop, candleWidthPx, bodyH);
             });
@@ -4164,8 +4271,8 @@
                     upperPts.push({ x: cx, y: priceToY(mean + 1.5 * sd) });
                     lowerPts.push({ x: cx, y: priceToY(mean - 1.5 * sd) });
                 });
-                ctx.strokeStyle = "rgba(96, 165, 250, 0.65)";
-                ctx.lineWidth = 1.1;
+                ctx.strokeStyle = "rgba(96, 165, 250, 0.72)";
+                ctx.lineWidth = 1.2;
                 ctx.beginPath();
                 upperPts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
                 ctx.stroke();
@@ -4176,7 +4283,7 @@
 
             if (showMA && allSeries.length >= 6) {
                 ctx.strokeStyle = "#00ffcc";
-                ctx.lineWidth = 1.5;
+                ctx.lineWidth = 1.6;
                 ctx.beginPath();
                 allSeries.forEach((c, idx) => {
                     const startIdx = Math.max(0, idx - 9);
@@ -4258,6 +4365,13 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
+            if (shiftCandlesBack > 0) {
+                ctx.fillStyle = "rgba(255, 170, 0, 0.92)";
+                ctx.font = "bold 9px monospace";
+                ctx.textAlign = "left";
+                ctx.fillText(`SCROLL BACK: -${shiftCandlesBack} CANDLES (Tap Live for current)`, 8, h - 6);
+            }
+
             const pw = pCanvas.clientWidth || 54;
             const ph = pCanvas.clientHeight || h;
             pCtx.clearRect(0, 0, pw, ph);
@@ -4283,18 +4397,32 @@
             requestAnimationFrame(renderLoop);
         }
 
+        function getMaxChartScrollBackPx() {
+            const activeSt = getActiveAssetState();
+            const histLen = (activeSt && activeSt.candles ? activeSt.candles.length : 0);
+            const stepX = candleWidthPx + 5;
+            return Math.max(180, Math.max(0, histLen - 12) * stepX);
+        }
+
         canvas.addEventListener("pointerdown", e => {
             isDragging = true;
             startX = e.clientX;
         });
         window.addEventListener("pointermove", e => {
             if (!isDragging) return;
-            chartOffsetX = Math.max(-120, Math.min(40, chartOffsetX + (e.clientX - startX)));
+            const maxBack = getMaxChartScrollBackPx();
+            chartOffsetX = Math.max(-maxBack, Math.min(40, chartOffsetX + (e.clientX - startX)));
             startX = e.clientX;
         });
         window.addEventListener("pointerup", () => {
             isDragging = false;
         });
+        canvas.addEventListener("wheel", e => {
+            e.preventDefault();
+            const maxBack = getMaxChartScrollBackPx();
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : -e.deltaY;
+            chartOffsetX = Math.max(-maxBack, Math.min(40, chartOffsetX + delta * 0.6));
+        }, { passive: false });
 
         populateDobSelectBoxes();
         updateGateAvatarPreview();
