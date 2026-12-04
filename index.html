@@ -1534,7 +1534,7 @@
                         <div class="bonus-card selected" id="bBox_0" onclick="selectBonus(0)">
                             <span class="bonus-tag">NO BONDS</span>
                             <strong style="font-size:11.5px;">No Bonds</strong>
-                            <span style="font-size:10px; color:#94a3b8;">Any Rs amount</span>
+                            <span style="font-size:10px; color:#94a3b8;">Min Rs 500</span>
                         </div>
                         <div class="bonus-card" id="bBox_1" onclick="selectBonus(1)">
                             <span class="bonus-tag">BONDS +RS 1,500</span>
@@ -1580,7 +1580,7 @@
                     </div>
 
                     <div id="depositReceivingBox" class="receiver-dest-box">
-                        <div style="font-weight:800; color:#00ffcc;">1) Send Deposit To (Receiving Account):</div>
+                        <div style="font-weight:800; color:#00ffcc;">1) Send Deposit To (Receiving Account • Min Rs 500):</div>
                         <div class="receiver-dest-row">
                             <div>
                                 <div style="font-size:10px; color:#94a3b8;" id="receiverLabelText">Receiving IBAN / Raast / Wallet</div>
@@ -1589,22 +1589,25 @@
                             <button type="button" class="copy-mini-btn" onclick="copyReceivingAccount()">Copy</button>
                         </div>
                         <div class="tid-guide-note">
-                            <strong>2) Where to get TID:</strong> Send the amount from your EasyPaisa / JazzCash / Bank app to the account above. After payment succeeds, copy the <strong>TID / Transaction ID</strong> from your app receipt or SMS and paste it below.
+                            <strong>2) EasyPaisa / JazzCash TID Access:</strong> Minimum deposit is <strong>Rs 500</strong> (any amount Rs 500 or above is allowed). After sending money from EasyPaisa or JazzCash, copy the <strong>Transaction ID (TID)</strong> from your receipt (with or without <code>#</code>) and paste it below.
                         </div>
                     </div>
 
                     <div class="input-group">
-                        <label id="amountLabel">Deposit Amount in Pakistani Rupees (Rs):</label>
-                        <input type="number" id="walletAmountInput" class="styled-input" placeholder="Enter amount in Rs (e.g. 500, 1000, 2000, 5000)" oninput="updateAmountPreview()">
-                        <div style="font-size:11px; color:#00ffcc; font-weight:700;" id="walletAmountPreview">Rs 0 ($0.00)</div>
+                        <label id="amountLabel">Deposit Amount in Pakistani Rupees (Rs) — Minimum Rs 500:</label>
+                        <input type="number" id="walletAmountInput" class="styled-input" min="500" placeholder="Min Rs 500 (e.g. 500, 1000, 5000, 10000)" oninput="updateAmountPreview()">
+                        <div style="font-size:11px; color:#00ffcc; font-weight:700;" id="walletAmountPreview">Rs 0 ($0.00) • Min Rs 500</div>
                     </div>
                     <div class="input-group">
                         <label id="walletAccountLabel">Your Account / Wallet / Crypto Address:</label>
                         <input type="text" id="walletAccountInput" class="styled-input" placeholder="Enter your account number or wallet address">
                     </div>
                     <div class="input-group" id="trxIdGroup">
-                        <label>Transaction ID (TID / Hash from payment receipt):</label>
-                        <input type="text" id="walletTrxInput" class="styled-input" placeholder="Enter TID from your payment receipt (e.g. EP849201948)">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <label>Transaction ID (TID from EasyPaisa / JazzCash Receipt):</label>
+                            <button type="button" class="copy-mini-btn" onclick="pasteTidFromClipboard()">Paste TID</button>
+                        </div>
+                        <input type="text" id="walletTrxInput" class="styled-input" placeholder="Enter TID from EasyPaisa / JazzCash receipt (e.g. 59614594538)">
                     </div>
                     <button class="primary-btn" id="walletSubmitBtn" onclick="processWalletTransaction()">CONFIRM DEPOSIT</button>
                 </div>
@@ -1612,7 +1615,7 @@
                 <div class="card-box" id="walletHistoryBox">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="section-title">Deposit & Withdrawal History</span>
-                        <span style="font-size:10px; color:#94a3b8;">Daily limit active</span>
+                        <span style="font-size:10px; color:#94a3b8;">Min deposit Rs 500</span>
                     </div>
                     <div id="walletHistoryList" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
@@ -1984,6 +1987,7 @@
 
     <script>
         const USD_TO_PKR_RATE = 278;
+        const MIN_DEPOSIT_PKR = 500;
         const OWNER_BALANCE_USD = 8000.00;
         const OWNER_MIN_BALANCE_USD = 0;
         const OWNER_MAX_BALANCE_USD = 1000000;
@@ -2057,11 +2061,11 @@
 
         const HOURLY_MESSAGE_SETS = [
             [
-                { title: "Live Market Coins vs OTC Pairs", body: "Live coins (BTC/USDT, ETH/USDT, SOL/USDT, EUR/USD, GBP/USD, GOLD) run live market trading while OTC pairs run simulated OTC sessions." },
-                { title: "How to Deposit & Get TID", body: "Send payment to the receiving account in Wallet, open your payment receipt or SMS, copy the TID / Transaction ID, and confirm deposit." }
+                { title: "Minimum Deposit Rs 500", body: "Minimum deposit is Rs 500. Any amount of Rs 500 or higher is accepted with valid EasyPaisa or JazzCash TID." },
+                { title: "How to Get EasyPaisa / JazzCash TID", body: "Complete your transfer in EasyPaisa or JazzCash, copy the Transaction ID / TID from the receipt (e.g. #59614594538 or 59614594538), and confirm deposit." }
             ],
             [
-                { title: "Strict Deposit & TID Check", body: "Fake IDs, invalid account numbers, or duplicate TIDs are blocked automatically." },
+                { title: "Live Market Coins vs OTC Pairs", body: "Live coins (BTC/USDT, ETH/USDT, SOL/USDT, EUR/USD, GBP/USD, GOLD) run live market trading while OTC pairs run simulated OTC sessions." },
                 { title: "Free Tournament", body: "Join Free Tournament to practice with $100.00 simulated tournament balance and compete for modest standings rewards." }
             ],
             [
@@ -2101,7 +2105,7 @@
                 if (!val || typeof val !== "object") return;
                 const localList = loadUsedTids();
                 Object.keys(val).forEach(k => {
-                    const clean = String(k || "").trim().toUpperCase();
+                    const clean = String(k || "").replace(/^#+/, "").trim().toUpperCase();
                     if (clean && !localList.includes(clean)) {
                         localList.push(clean);
                     }
@@ -2659,7 +2663,7 @@
         }
 
         function saveUsedTid(tid) {
-            const cleanTid = String(tid || "").trim().toUpperCase();
+            const cleanTid = String(tid || "").replace(/^#+/, "").trim().toUpperCase();
             if (!cleanTid) return;
             const list = loadUsedTids();
             if (!list.includes(cleanTid)) {
@@ -3322,7 +3326,7 @@
         ];
 
         const BONUS_TIERS = [
-            { id: 0, minPkr: 0, bonusPkr: 0, multiplier: 0, label: "No Bonds" },
+            { id: 0, minPkr: MIN_DEPOSIT_PKR, bonusPkr: 0, multiplier: 0, label: "No Bonds" },
             { id: 1, minPkr: 500, bonusPkr: 1500, multiplier: 20, label: "+Rs 1,500 Bonds" },
             { id: 2, minPkr: 1000, bonusPkr: 2500, multiplier: 20, label: "+Rs 2,500 Bonds" },
             { id: 3, minPkr: 2000, bonusPkr: 3500, multiplier: 20, label: "+Rs 3,500 Bonds" },
@@ -3359,7 +3363,25 @@
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(routeVal).catch(() => {});
             }
-            showModal("Copied", `Receiving account copied:\n${routeVal}\n\nSend the deposit amount to this account, then enter the TID from your receipt to confirm.`);
+            showModal("Copied", `Receiving account copied:\n${routeVal}\n\nMinimum deposit is Rs 500. Send payment to this account, then enter the TID from your receipt.`);
+        }
+
+        async function pasteTidFromClipboard() {
+            const tidInp = document.getElementById("walletTrxInput");
+            if (!tidInp) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const clip = await navigator.clipboard.readText();
+                    const cleaned = String(clip || "").replace(/^#+/, "").trim();
+                    if (cleaned) {
+                        tidInp.value = cleaned;
+                        tidInp.focus();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            tidInp.focus();
+            showModal("Paste TID", "Tap and hold inside the TID box to paste your EasyPaisa or JazzCash Transaction ID.");
         }
 
         function getPaymentMethodLogoSvg(logoType) {
@@ -3429,7 +3451,7 @@
             }
             showModal(
                 `${chosen ? chosen.name : "Wallet"} Deposit & TID`,
-                `Receiving Account (${routeVal}) has been copied.\n\n1. Open your ${chosen ? chosen.name : "wallet"} app from your phone.\n2. Send the amount to the receiving account.\n3. Copy the TID / Transaction ID from your app receipt or SMS and paste it into "Transaction ID (TID / Hash)" below.`
+                `Receiving Account (${routeVal}) has been copied.\n\nMinimum deposit is Rs 500.\n1. Open ${chosen ? chosen.name : "wallet"} app and send Rs 500 or more.\n2. Copy the TID / Transaction ID from your receipt and paste it into the TID field.`
             );
         }
 
@@ -3462,7 +3484,7 @@
             const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
             if (infoBox) {
                 if (walletMode === "deposit") {
-                    infoBox.innerHTML = `Selected: <strong>${chosen.name}</strong> • Send funds to the receiving account below, then enter your receipt <strong>TID</strong>.`;
+                    infoBox.innerHTML = `Selected: <strong>${chosen.name}</strong> • Minimum deposit <strong>Rs 500</strong> (any higher amount allowed) + valid receipt <strong>TID</strong>.`;
                 } else {
                     infoBox.innerHTML = `Payout Channel: <strong>${chosen.name}</strong> • Daily Limit: <strong>${formatPkrOnly(DAILY_WITHDRAW_LIMIT_PKR)}</strong>.`;
                 }
@@ -3475,7 +3497,16 @@
             if (!inp || !prev) return;
             const pkr = Math.max(0, Number(inp.value) || 0);
             const usd = pkrToUsd(pkr);
-            prev.innerText = `${formatPkrOnly(pkr)} (${formatUsdOnly(usd)})`;
+            if (walletMode === "deposit") {
+                const statusNote = pkr > 0 && pkr < MIN_DEPOSIT_PKR
+                    ? " • Below Rs 500 minimum!"
+                    : ` • Min ${formatPkrOnly(MIN_DEPOSIT_PKR)}`;
+                prev.style.color = (pkr > 0 && pkr < MIN_DEPOSIT_PKR) ? "#ff5252" : "#00ffcc";
+                prev.innerText = `${formatPkrOnly(pkr)} (${formatUsdOnly(usd)})${statusNote}`;
+            } else {
+                prev.style.color = "#00ffcc";
+                prev.innerText = `${formatPkrOnly(pkr)} (${formatUsdOnly(usd)})`;
+            }
         }
 
         function renderWalletHistory() {
@@ -3552,7 +3583,7 @@
 
             if (!isHist) {
                 document.getElementById("amountLabel").innerText = isDep
-                    ? "Deposit Amount in Pakistani Rupees (Rs):"
+                    ? `Deposit Amount in Pakistani Rupees (Rs) — Minimum ${formatPkrOnly(MIN_DEPOSIT_PKR)}:`
                     : "Withdrawal Amount in Pakistani Rupees (Rs):";
                 document.getElementById("trxIdGroup").style.display = isDep ? "flex" : "none";
                 document.getElementById("walletSubmitBtn").innerText = isDep ? "CONFIRM DEPOSIT" : "REQUEST WITHDRAWAL";
@@ -3640,7 +3671,7 @@
 
         function validateDepositAccountAndTid(methodObj, accVal, tidVal) {
             const cleanAcc = String(accVal || "").replace(/\s+/g, "");
-            const cleanTid = String(tidVal || "").replace(/\s+/g, "").toUpperCase();
+            const cleanTid = String(tidVal || "").replace(/^#+/, "").replace(/\s+/g, "").toUpperCase();
             const expectedUserId = String(currentUser.userId || "").trim().toUpperCase();
 
             if (!expectedUserId || !/^AT-\d{4}-\d{4}$/.test(expectedUserId)) {
@@ -3669,8 +3700,8 @@
                 return { ok: false, title: "Fake Account Blocked", msg: "Fake or sequential account numbers are not allowed." };
             }
 
-            if (!cleanTid || cleanTid.length < 8 || cleanTid.length > 32 || !/^[A-Z0-9_-]+$/.test(cleanTid)) {
-                return { ok: false, title: "Invalid TID", msg: "Enter a valid 8–32 character Transaction ID (TID/Hash) from your payment receipt." };
+            if (!cleanTid || cleanTid.length < 6 || cleanTid.length > 32 || !/^[A-Z0-9_-]+$/.test(cleanTid)) {
+                return { ok: false, title: "Invalid TID", msg: "Enter a valid Transaction ID (TID) from your EasyPaisa / JazzCash receipt." };
             }
 
             if (
@@ -3679,10 +3710,6 @@
                 /FAKE|DUMMY|BOGUS|VOID|INVALID/i.test(cleanTid)
             ) {
                 return { ok: false, title: "Fake TID Blocked", msg: "Fake or test Transaction IDs are rejected." };
-            }
-
-            if (!/[A-Z]/.test(cleanTid) || !/\d/.test(cleanTid)) {
-                return { ok: false, title: "Invalid TID Format", msg: "Valid TID from payment receipt must contain both letters and numbers." };
             }
 
             const usedTids = loadUsedTids();
@@ -3702,13 +3729,20 @@
             const chosen = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
             const routeNum = getMethodBackendRoute(chosen);
             const pkrVal = Number(document.getElementById("walletAmountInput").value) || 0;
-            const usdReq = pkrToUsd(pkrVal);
             const accVal = sanitizeText(document.getElementById("walletAccountInput").value);
 
-            if (pkrVal <= 0 || usdReq <= 0) {
+            if (pkrVal <= 0) {
                 showModal("Invalid Amount", "Please enter a valid amount in Rs.");
                 return;
             }
+
+            if (walletMode === "deposit" && pkrVal < MIN_DEPOSIT_PKR) {
+                showModal("Minimum Deposit Rs 500", `Minimum deposit is ${formatPkrOnly(MIN_DEPOSIT_PKR)}. Deposits below Rs 500 are not allowed; any amount of Rs 500 or more is accepted.`);
+                return;
+            }
+
+            const usdReq = pkrToUsd(pkrVal);
+
             if (!accVal) {
                 showModal("Account Required", "Please enter a valid account number or wallet address.");
                 return;
@@ -3788,7 +3822,7 @@
                 document.getElementById("walletAmountInput").value = "";
                 document.getElementById("walletTrxInput").value = "";
                 updateAmountPreview();
-                showModal("Deposit Confirmed", `${formatUsdOnly(totalCreditedUsd)} credited to your app account.`);
+                showModal("Deposit Confirmed", `${formatPkrOnly(pkrVal)} (${formatUsdOnly(totalCreditedUsd)}) confirmed with TID ${checkSec.cleanTid} and credited to your account.`);
             } else {
                 const accDigits = accVal.replace(/\D/g, "");
                 if (!chosen.accPattern.test(accVal.replace(/\s+/g, "")) || (accDigits.length >= 6 && /^(\d)\1+$/.test(accDigits))) {
